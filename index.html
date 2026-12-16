@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fajar DL • Developer & Gamer</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#faf9ff;--ink:#201c36;--accent:#6943da;--muted:#635f78;--card:white;--line:#e3def3;--chip:#eee8ff;color-scheme:light}
+.dark{--bg:#151424;--ink:#faf7ff;--accent:#b59aff;--muted:#c1bad6;--card:#211f35;--line:#393552;--chip:#382b5c;color-scheme:dark}
+body{margin:auto;width:min(1150px,90%);background:radial-gradient(ellipse at 80% 20%,var(--chip),transparent 45%),var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+a,button{color:inherit;cursor:pointer;text-decoration:none;font:inherit;font-weight:650;transition:transform .2s,color .2s}
+button{border:none;background:none}
+a:hover,button:hover{color:var(--accent);transform:translateY(-3px)}
+header,nav,.row,footer{display:flex;align-items:center;gap:24px}
+header,footer{justify-content:space-between;padding:24px 0;border-bottom:1px solid var(--line)}
+.logo{font-size:24px;letter-spacing:-1px;font-weight:850}
+b,small{color:var(--accent)}
+small{font: bold 13px monospace;text-transform:uppercase;letter-spacing:1.6px}
+nav{font-size:15px}
+#theme,.btn,article,dialog{background:var(--card);border:1px solid var(--line);border-radius:20px}
+#theme{width:44px;height:44px;font-size:22px}
+.hero{display:grid;grid-template-columns:46% 51%;gap:3%;align-items:center;padding:78px 0 95px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(52px,6.3vw,88px);letter-spacing:-.075em;line-height:1.12;margin:16px 0}
+h2{font-size:clamp(32px,4vw,48px);letter-spacing:-.055em;margin:4px 0 24px}
+h3{font-size:23px;letter-spacing:-.04em}
+p{color:var(--muted);margin:14px 0 24px;max-width:44ch}
+.btn{display:inline-block;padding:13px 21px;border-radius:14px}
+.primary,.primary:hover{background:#6843db;color:white;box-shadow:0 5px #442698}
+.art{position:relative;transform:rotate(2deg);background:var(--card);padding:9px;border-radius:32px;box-shadow:0 18px 50px #482a9124}
+.art{background:#241c46;color:white;padding:clamp(22px,4vw,48px);transform:rotate(1deg);border:5px solid #c5b5ff}
+.art small{color:#cfbdff}
+.art h2{margin:26px 0 10px;line-height:1.2}
+.art p{color:#e2ddfa;min-height:5em}
+.art button{color:white;border:1px solid #8578ab;border-radius:14px;padding:10px 14px}
+.art .row{flex-wrap:wrap}
+.hero{grid-template-columns:minmax(0,46%) minmax(0,51%)}
+.art:after{content:'✦';position:absolute;top:-52px;right:3%;font-size:68px;color:#ffb44e;text-shadow:3px 2px white}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+article,dialog{padding:28px;color:var(--ink)}
+article a{display:block;font-size:24px;letter-spacing:-1px}
+article a span{float:right;color:var(--accent)}
+.tag{display:inline-block;border-radius:10px;background:var(--chip);padding:4px 10px;color:var(--accent);font-size:14px;font-weight:650;margin:3px}
+#about{margin:65px 0}
+footer{border-top:1px solid var(--line);flex-wrap:wrap}
+dialog{width:min(440px,90%)}
+dialog::backdrop{background:#151027aa}
+#close{float:right;font-size:24px}
+#toast{position:fixed;bottom:20px;right:5%;background:#31235b;color:white;padding:16px;border-radius:14px}
+@media(max-width:850px){.hero,.grid{grid-template-columns:1fr}.hero{gap:55px;padding:46px 0 80px}.row,nav,header{gap:9px}.row{flex-wrap:wrap}.btn{padding:10px;font-size:13px}nav{font-size:13px}.logo{font-size:20px}h3{font-size:20px}article{padding:20px}.art{margin:0 4px}nav a:last-child{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none}}
+</style>
+<header><a class="logo" href="#">Fajar<b>DL.</b></a><nav><a href="#projects">Projects</a><a href="#about">About</a><a href="#contact">Contact</a></nav><button id="theme" aria-label="Toggle dark mode">☾</button></header>
+<main>
+<section class="hero">
+<div><small>✦ Player 01 &nbsp; / &nbsp; Indonesia</small>
+<h1>Hi, I’m <b>Fajar.</b></h1>
+<h3>Developer by day. Gamer by night.</h3>
+<p>I build web apps and AI tools for everyday problems. I’m a little quiet at first, but ask me about games and we’ll be here a while.</p>
+<div class="row"><a class="btn primary" href="#projects">Explore projects ↓</a><a class="btn" href="https://github.com/FajarDL">GitHub ↗</a></div></div>
+<div class="art"><small id="number"></small><div aria-live="polite"><h2 id="title"></h2><p id="summary"></p></div><div class="row"><a class="btn primary" id="visit">View repo ↗</a><button id="next">Next quest →</button></div></div>
+</section>
+<section id="projects"><small>01 &nbsp; / &nbsp; Selected projects</small><h2>Quest Log<b>.</b></h2>
+<div class="grid" id="cards"></div></section>
+<section id="about" class="grid">
+<article><small>02 / About me</small><h2>Off the clock</h2><p>Gaming is my favorite way to unwind. Once I get comfortable with people, my playful side takes over.</p></article>
+<article><small>03 / Toolkit</small><h2>Skill Inventory</h2>
+<span class="tag">React</span><span class="tag">Laravel</span><span class="tag">REST APIs</span><span class="tag">Gemini</span><span class="tag">GitHub</span></article></section>
+</main>
+<footer id="contact"><h3>Let’s connect<b>.</b></h3><a href="https://github.com/FajarDL">Find me on GitHub ↗</a></footer>
+<div role="status" id="toast" hidden>🏆 Achievement unlocked · Explorer</div>
+<script>
+const $=id=>document.getElementById(id)
+const projects=[
+['BacaBaca','A cozy reading space that keeps the focus on the story.','Web app','Reading'],
+['TimAI-API','Manage AI agents, review prompt history and track estimated token costs.','Laravel 12','REST API'],
+['pj-matkul','SI-ROTASI helps classmates take turns coordinating their courses.','React','Education'],
+['bot-qna-matkul-discord','A Discord study buddy for course questions, code debugging and summaries.','Gemini','Discord']]
+projects.forEach(([repo,desc,a,b],i)=>{
+const card=document.createElement('article')
+card.innerHTML='<small>Quest 0'+(i+1)+'</small><a href="https://github.com/FajarDL/'+repo+'"><span>↗</span>'+[repo,repo,'SI-ROTASI','Discord Q&A Bot'][i]+'</a><p>'+desc+'</p><span class="tag">'+a+'</span><span class="tag">'+b+'</span>'
+$('cards').append(card)
+})
+let current=0
+function showQuest(){
+const [name,description]=projects[current]
+$('number').textContent='Selected quest  /  0'+(current+1)+' of 04'
+$('title').textContent=[name,name,'SI-ROTASI','Discord Q&A Bot'][current]
+$('summary').textContent=description
+$('visit').href='https://github.com/FajarDL/'+name
+}
+$('next').onclick=()=>{current=(current+1)%projects.length;showQuest()}
+showQuest()
+$('theme').onclick=()=>{$('theme').textContent=document.documentElement.classList.toggle('dark')?'☀':'☾'}
+const visited=new Set()
+const observer=new IntersectionObserver(entries=>{
+for(const e of entries)if(e.isIntersecting&&!visited.has(e.target)){
+visited.add(e.target)
+
+if(visited.size===3){$('toast').hidden=false;setTimeout(()=>$('toast').hidden=true,3500)}
+}})
+document.querySelectorAll('section').forEach(s=>observer.observe(s))
+</script>
+</html>
