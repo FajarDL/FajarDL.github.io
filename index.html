@@ -11,12 +11,12 @@ body{margin:auto;width:min(1150px,90%);background:radial-gradient(ellipse at 80%
 a,button{color:inherit;cursor:pointer;text-decoration:none;font:inherit;font-weight:650;transition:transform .2s,color .2s}
 button{border:none;background:none}
 a:hover,button:hover{color:var(--accent);transform:translateY(-3px)}
-header,nav,.row,footer{display:flex;align-items:center;gap:24px}
+header,.row,footer{display:flex;align-items:center;gap:24px}
 header,footer{justify-content:space-between;padding:24px 0;border-bottom:1px solid var(--line)}
 .logo{font-size:24px;letter-spacing:-1px;font-weight:850}
 b,small{color:var(--accent)}
 small{font: bold 13px monospace;text-transform:uppercase;letter-spacing:1.6px}
-nav{font-size:15px}
+
 #theme,.btn,article,dialog{background:var(--card);border:1px solid var(--line);border-radius:20px}
 #theme{width:44px;height:44px;font-size:22px}
 .hero{display:grid;grid-template-columns:46% 51%;gap:3%;align-items:center;padding:78px 0 95px}
@@ -47,10 +47,10 @@ dialog{width:min(440px,90%)}
 dialog::backdrop{background:#151027aa}
 #close{float:right;font-size:24px}
 #toast{position:fixed;bottom:20px;right:5%;background:#31235b;color:white;padding:16px;border-radius:14px}
-@media(max-width:850px){.hero,.grid{grid-template-columns:1fr}.hero{gap:55px;padding:46px 0 80px}.row,nav,header{gap:9px}.row{flex-wrap:wrap}.btn{padding:10px;font-size:13px}nav{font-size:13px}.logo{font-size:20px}h3{font-size:20px}article{padding:20px}.art{margin:0 4px}nav a:last-child{display:none}}
+@media(max-width:850px){.hero,.grid{grid-template-columns:1fr}.hero{gap:55px;padding:46px 0 80px}.row,header{gap:9px}.row{flex-wrap:wrap}.btn{padding:10px;font-size:13px}.logo{font-size:20px}h3{font-size:20px}article{padding:20px}.art{margin:0 4px}}
 @media(prefers-reduced-motion:reduce){*{transition:none}}
 </style>
-<header><a class="logo" href="#">Fajar<b>DL.</b></a><nav><a href="#projects">Projects</a><a href="#about">About</a><a href="#contact">Contact</a></nav><button id="theme" aria-label="Toggle dark mode">☾</button></header>
+<header><a class="logo" href="#">Fajar<b>DL.</b></a><button id="theme" aria-label="Toggle dark mode">☾</button></header>
 <main>
 <section class="hero">
 <div><small>✦ Player 01 &nbsp; / &nbsp; Indonesia</small>
