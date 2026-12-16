@@ -5,8 +5,7 @@
 <title>Fajar DL • Developer & Gamer</title>
 <style>
 *{box-sizing:border-box}
-:root{--bg:#faf9ff;--ink:#201c36;--accent:#6943da;--muted:#635f78;--card:white;--line:#e3def3;--chip:#eee8ff;color-scheme:light}
-.dark{--bg:#151424;--ink:#faf7ff;--accent:#b59aff;--muted:#c1bad6;--card:#211f35;--line:#393552;--chip:#382b5c;color-scheme:dark}
+:root{--bg:#151424;--ink:#faf7ff;--accent:#b59aff;--muted:#c1bad6;--card:#211f35;--line:#393552;--chip:#382b5c;color-scheme:dark}
 body{margin:auto;width:min(1150px,90%);background:radial-gradient(ellipse at 80% 20%,var(--chip),transparent 45%),var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
 a,button{color:inherit;cursor:pointer;text-decoration:none;font:inherit;font-weight:650;transition:transform .2s,color .2s}
 button{border:none;background:none}
@@ -17,8 +16,7 @@ header,footer{justify-content:space-between;padding:24px 0;border-bottom:1px sol
 b,small{color:var(--accent)}
 small{font: bold 13px monospace;text-transform:uppercase;letter-spacing:1.6px}
 
-#theme,.btn,article,dialog{background:var(--card);border:1px solid var(--line);border-radius:20px}
-#theme{width:44px;height:44px;font-size:22px}
+.btn,article,dialog{background:var(--card);border:1px solid var(--line);border-radius:20px}
 .hero{display:grid;grid-template-columns:46% 51%;gap:3%;align-items:center;padding:78px 0 95px}
 h1,h2,h3,p{margin:0}
 h1{font-size:clamp(52px,6.3vw,88px);letter-spacing:-.075em;line-height:1.12;margin:16px 0}
@@ -50,7 +48,7 @@ dialog::backdrop{background:#151027aa}
 @media(max-width:850px){.hero,.grid{grid-template-columns:1fr}.hero{gap:55px;padding:46px 0 80px}.row,header{gap:9px}.row{flex-wrap:wrap}.btn{padding:10px;font-size:13px}.logo{font-size:20px}h3{font-size:20px}article{padding:20px}.art{margin:0 4px}}
 @media(prefers-reduced-motion:reduce){*{transition:none}}
 </style>
-<header><a class="logo" href="#">Fajar<b>DL.</b></a><button id="theme" aria-label="Toggle dark mode">☾</button></header>
+<header><a class="logo" href="#">Fajar<b>DL.</b></a></header>
 <main>
 <section class="hero">
 <div><small>✦ Player 01 &nbsp; / &nbsp; Indonesia</small>
@@ -91,7 +89,6 @@ $('visit').href='https://github.com/FajarDL/'+name
 }
 $('next').onclick=()=>{current=(current+1)%projects.length;showQuest()}
 showQuest()
-$('theme').onclick=()=>{$('theme').textContent=document.documentElement.classList.toggle('dark')?'☀':'☾'}
 const visited=new Set()
 const observer=new IntersectionObserver(entries=>{
 for(const e of entries)if(e.isIntersecting&&!visited.has(e.target)){
