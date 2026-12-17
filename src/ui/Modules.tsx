@@ -1,5 +1,4 @@
-import { projectPath } from '../data/projects'
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type {
   Activity,
   Catalog,
@@ -9,20 +8,62 @@ import type {
 } from '../contracts'
 import { activitySummary, command, results } from '../lib/adapters'
 
+const FOCUS_STORAGE_KEY = 'fajardl:last-project-slug'
+
+function saveLastProjectSlug(slug: string) {
+  try {
+    sessionStorage.setItem(FOCUS_STORAGE_KEY, slug)
+  } catch {
+    // Abaikan jika sessionStorage diblokir
+  }
+}
+
+function consumeLastProjectSlug(): string | null {
+  try {
+    const slug = sessionStorage.getItem(FOCUS_STORAGE_KEY)
+    if (slug) sessionStorage.removeItem(FOCUS_STORAGE_KEY)
+    return slug
+  } catch {
+    return null
+  }
+}
+
+function formatWib(iso: string): string {
+  try {
+    return (
+      new Intl.DateTimeFormat('id-ID', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+        timeZone: 'Asia/Jakarta',
+      }).format(new Date(iso)) + ' WIB'
+    )
+  } catch {
+    return iso
+  }
+}
+
+function heatLevel(count: number): string {
+  if (count <= 0) return 'bg-white/5 border-[#b9a3ff]/10'
+  if (count <= 2) return 'bg-[#8b5cf6]/30 border-[#8b5cf6]/40'
+  if (count <= 5) return 'bg-[#8b5cf6]/60 border-[#8b5cf6]/70'
+  return 'bg-[#22d3ee]/75 border-[#22d3ee]'
+}
+
 export function ProjectDetail({ project }: DetailProps) {
   return (
     <article
       id={project.slug}
-      className="relative flex flex-col justify-between gap-4 rounded-[18px] border border-[#b9a3ff]/15 bg-[#211e35]/70 p-5 transition hover:border-[#8b5cf6]/50"
+      className="flex flex-col justify-between gap-4 rounded-[18px] border border-[#b9a3ff]/15 bg-[#211e35]/70 p-5 transition hover:border-[#8b5cf6]/50"
     >
       <div className="space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-xl font-bold text-[#f5f5fa]">
             <a
-              href={projectPath(project)}
-              className="after:absolute after:inset-0 after:rounded-[18px] focus-visible:after:ring-2 hover:underline"
+              href={`/projects/${project.slug}/`}
+              onClick={() => saveLastProjectSlug(project.slug)}
+              className="text-[#f5f5fa] no-underline hover:text-[#b9a3ff]"
             >
-              {project.title} <span aria-hidden="true">→</span>
+              {project.title} →
             </a>
           </h3>
           {project.featured && (
@@ -48,10 +89,17 @@ export function ProjectDetail({ project }: DetailProps) {
 
       <div className="flex flex-wrap items-center gap-3 pt-2 text-sm">
         <a
+          href={`/projects/${project.slug}/`}
+          onClick={() => saveLastProjectSlug(project.slug)}
+          className="inline-flex items-center rounded-xl bg-[#8b5cf6] px-3.5 py-1.5 font-semibold text-white no-underline hover:bg-[#7c3aed]"
+        >
+          Studi kasus
+        </a>
+        <a
           href={project.repoUrl}
           target="_blank"
           rel="noreferrer"
-          className="relative inline-flex items-center rounded-xl border border-[#8b5cf6]/40 bg-[#151522] px-3.5 py-1.5 font-medium text-[#b9a3ff] no-underline hover:bg-[#8b5cf6]/15"
+          className="inline-flex items-center rounded-xl border border-[#8b5cf6]/40 bg-[#151522] px-3.5 py-1.5 font-medium text-[#b9a3ff] no-underline hover:bg-[#8b5cf6]/15"
         >
           Kode sumber
         </a>
@@ -60,7 +108,7 @@ export function ProjectDetail({ project }: DetailProps) {
             href={project.demoUrl}
             target="_blank"
             rel="noreferrer"
-            className="relative inline-flex items-center rounded-xl border border-[#22d3ee]/35 bg-[#151522] px-3.5 py-1.5 font-medium text-[#22d3ee] no-underline hover:bg-[#22d3ee]/10"
+            className="inline-flex items-center rounded-xl border border-[#22d3ee]/35 bg-[#151522] px-3.5 py-1.5 font-medium text-[#22d3ee] no-underline hover:bg-[#22d3ee]/10"
           >
             Demo
           </a>
@@ -72,10 +120,53 @@ export function ProjectDetail({ project }: DetailProps) {
 
 export function ProjectCatalog({ catalog }: { catalog: Catalog }) {
   const [query, setQuery] = useState(catalog.query)
-  const found = results({ ...catalog, query })
+  const [activeCategories, setActiveCategories] = useState<string[]>(
+    catalog.activeCategories,
+  )
+  const [activeTechnologies, setActiveTechnologies] = useState<string[]>(
+    catalog.activeTechnologies,
+  )
+
+  const categories = useMemo(
+    () => Array.from(new Set(catalog.projects.flatMap((p) => p.categories))),
+    [catalog.projects],
+  )
+  const technologies = useMemo(
+    () => Array.from(new Set(catalog.projects.flatMap((p) => p.technologies))),
+    [catalog.projects],
+  )
+
+  const found = results({
+    ...catalog,
+    query,
+    activeCategories,
+    activeTechnologies,
+  })
+
+  useEffect(() => {
+    const slug = consumeLastProjectSlug()
+    if (!slug) return
+    const target = document.querySelector<HTMLElement>(`#${slug} h3 a`)
+    target?.focus()
+  }, [])
+
+  const toggleItem = (list: string[], value: string) =>
+    list.includes(value) ? list.filter((v) => v !== value) : [...list, value]
+
+  const hasFilter =
+    query.trim().length > 0 ||
+    activeCategories.length > 0 ||
+    activeTechnologies.length > 0
+
+  const resetFilters = () => {
+    setQuery('')
+    setActiveCategories([])
+    setActiveTechnologies([])
+  }
+
   return (
     <section className="space-y-4">
-      <div className="relative flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <h2 className="text-2xl font-bold text-[#f5f5fa]">Proyek</h2>
         <label className="flex flex-col gap-1.5 text-xs font-medium text-[#a6a4bc] sm:flex-row sm:items-center">
           <span>Cari proyek</span>
@@ -88,27 +179,221 @@ export function ProjectCatalog({ catalog }: { catalog: Catalog }) {
           />
         </label>
       </div>
+
+      {(categories.length > 0 || technologies.length > 0) && (
+        <div className="space-y-2.5 rounded-xl border border-[#b9a3ff]/10 bg-[#0d0d16]/60 p-3.5">
+          {categories.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono text-[11px] text-[#a6a4bc]">
+                Kategori:
+              </span>
+              {categories.map((cat) => {
+                const pressed = activeCategories.includes(cat)
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    aria-pressed={pressed}
+                    onClick={() =>
+                      setActiveCategories((prev) => toggleItem(prev, cat))
+                    }
+                    className={`rounded-full border px-2.5 py-1 font-mono text-xs transition ${
+                      pressed
+                        ? 'border-[#8b5cf6] bg-[#8b5cf6]/25 text-[#f5f5fa]'
+                        : 'border-[#b9a3ff]/15 bg-white/5 text-[#a6a4bc] hover:border-[#8b5cf6]/40'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                )
+              })}
+            </div>
+          )}
+
+          {technologies.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono text-[11px] text-[#a6a4bc]">
+                Teknologi:
+              </span>
+              {technologies.map((tech) => {
+                const pressed = activeTechnologies.includes(tech)
+                return (
+                  <button
+                    key={tech}
+                    type="button"
+                    aria-pressed={pressed}
+                    onClick={() =>
+                      setActiveTechnologies((prev) => toggleItem(prev, tech))
+                    }
+                    className={`rounded-full border px-2.5 py-1 font-mono text-xs transition ${
+                      pressed
+                        ? 'border-[#22d3ee] bg-[#22d3ee]/15 text-[#f5f5fa]'
+                        : 'border-[#b9a3ff]/15 bg-white/5 text-[#a6a4bc] hover:border-[#22d3ee]/40'
+                    }`}
+                  >
+                    {tech}
+                  </button>
+                )
+              })}
+            </div>
+          )}
+
+          {hasFilter && (
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="rounded-lg border border-[#b9a3ff]/20 bg-[#151522] px-3 py-1 font-mono text-xs text-[#b9a3ff] hover:border-[#8b5cf6]"
+              >
+                Hapus filter
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {found.map((project) => (
           <ProjectDetail key={project.id} project={project} />
         ))}
       </div>
+
       {!found.length && (
-        <p
+        <div
           role="status"
-          className="rounded-xl border border-[#b9a3ff]/15 bg-[#0d0d16]/70 px-4 py-3 text-sm text-[#a6a4bc]"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#b9a3ff]/15 bg-[#0d0d16]/70 px-4 py-3 text-sm text-[#a6a4bc]"
         >
-          Tidak ada proyek yang cocok.
-        </p>
+          <span>Tidak ada proyek yang cocok.</span>
+          {hasFilter && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="rounded-lg border border-[#8b5cf6]/40 bg-[#151522] px-3 py-1 font-mono text-xs text-[#b9a3ff]"
+            >
+              Hapus filter
+            </button>
+          )}
+        </div>
       )}
     </section>
   )
 }
 
 export function ActivityPanel({ activity }: { activity: Activity }) {
+  if (activity.status !== 'ready' && activity.status !== 'stale') {
+    return (
+      <div className="rounded-xl border border-[#b9a3ff]/15 bg-[#0d0d16]/75 px-4 py-3 font-mono text-xs text-[#a6a4bc]">
+        {activitySummary(activity)}
+      </div>
+    )
+  }
+
+  const totalBytes = activity.languages.reduce((sum, l) => sum + l.bytes, 0)
+
   return (
-    <div className="rounded-xl border border-[#b9a3ff]/15 bg-[#0d0d16]/75 px-4 py-3 font-mono text-xs text-[#a6a4bc]">
-      {activitySummary(activity)}
+    <div className="space-y-4 rounded-xl border border-[#b9a3ff]/15 bg-[#0d0d16]/75 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#b9a3ff]/10 pb-3">
+        <div>
+          <p className="font-mono text-xs text-[#b9a3ff]">
+            Dasbor Aktivitas GitHub · Akun Publik
+          </p>
+          <p className="font-mono text-[11px] text-[#a6a4bc]">
+            {activity.status === 'stale' ? 'Arsip · ' : 'Sinkronisasi · '}
+            {formatWib(activity.fetchedAt)}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-3 font-mono text-xs">
+          <span className="rounded-lg border border-[#b9a3ff]/15 bg-[#151522] px-3 py-1.5 text-[#f5f5fa]">
+            Repo publik: <strong>{activity.publicRepos}</strong>
+          </span>
+          <span className="rounded-lg border border-[#fbbf24]/25 bg-[#151522] px-3 py-1.5 text-[#fbbf24]">
+            Bintang: <strong>{activity.stars}</strong>
+          </span>
+        </div>
+      </div>
+
+      {activity.calendar.length > 0 ? (
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[#a6a4bc]">
+            <span>Kalender kontribusi 12 bulan</span>
+            <span className="inline-flex items-center gap-1.5">
+              <span>Sedikit</span>
+              <span className="h-2.5 w-2.5 rounded-sm border border-[#b9a3ff]/10 bg-white/5" />
+              <span className="h-2.5 w-2.5 rounded-sm border border-[#8b5cf6]/40 bg-[#8b5cf6]/30" />
+              <span className="h-2.5 w-2.5 rounded-sm border border-[#8b5cf6]/70 bg-[#8b5cf6]/60" />
+              <span className="h-2.5 w-2.5 rounded-sm border border-[#22d3ee] bg-[#22d3ee]/75" />
+              <span>Banyak</span>
+            </span>
+          </div>
+          <div
+            className="grid max-w-full grid-flow-col grid-rows-7 gap-1 overflow-x-auto pb-1"
+            role="region"
+            aria-label="Heatmap kontribusi 12 bulan"
+          >
+            {activity.calendar.map((day) => (
+              <span
+                key={day.date}
+                tabIndex={0}
+                title={`${day.date}: ${day.count} kontribusi`}
+                aria-label={`${day.date}: ${day.count} kontribusi`}
+                className={`h-3 w-3 rounded-[3px] border ${heatLevel(day.count)}`}
+              />
+            ))}
+          </div>
+        </div>
+      ) : (
+        <p className="font-mono text-xs text-[#a6a4bc]">
+          Grafik kontribusi 12 bulan belum tersedia.
+        </p>
+      )}
+
+      {activity.languages.length > 0 && (
+        <div className="space-y-2">
+          <p className="font-mono text-[11px] text-[#a6a4bc]">
+            Distribusi bahasa (byte kode)
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {activity.languages.map((lang) => {
+              const pct =
+                totalBytes > 0 ? Math.round((lang.bytes / totalBytes) * 100) : 0
+              return (
+                <span
+                  key={lang.name}
+                  className="rounded-lg border border-[#b9a3ff]/15 bg-[#151522] px-2.5 py-1 font-mono text-xs text-[#f5f5fa]"
+                >
+                  {lang.name} · {pct}%
+                </span>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
+      {activity.recent.length > 0 && (
+        <div className="space-y-1.5">
+          <p className="font-mono text-[11px] text-[#a6a4bc]">
+            Repositori dengan push terkini
+          </p>
+          <ul className="space-y-1 font-mono text-xs">
+            {activity.recent.map((repo) => (
+              <li
+                key={repo.url}
+                className="flex flex-wrap items-center justify-between gap-2"
+              >
+                <a
+                  href={repo.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[#b9a3ff]"
+                >
+                  {repo.title}
+                </a>
+                <span className="text-[#a6a4bc]">{formatWib(repo.date)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   )
 }
