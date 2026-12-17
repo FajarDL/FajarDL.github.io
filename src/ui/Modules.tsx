@@ -1,3 +1,4 @@
+import { projectPath } from '../data/projects'
 import { useState } from 'react'
 import type {
   Activity,
@@ -12,11 +13,18 @@ export function ProjectDetail({ project }: DetailProps) {
   return (
     <article
       id={project.slug}
-      className="flex flex-col justify-between gap-4 rounded-[18px] border border-[#b9a3ff]/15 bg-[#211e35]/70 p-5 transition hover:border-[#8b5cf6]/50"
+      className="relative flex flex-col justify-between gap-4 rounded-[18px] border border-[#b9a3ff]/15 bg-[#211e35]/70 p-5 transition hover:border-[#8b5cf6]/50"
     >
       <div className="space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-xl font-bold text-[#f5f5fa]">{project.title}</h3>
+          <h3 className="text-xl font-bold text-[#f5f5fa]">
+            <a
+              href={projectPath(project)}
+              className="after:absolute after:inset-0 after:rounded-[18px] focus-visible:after:ring-2 hover:underline"
+            >
+              {project.title} <span aria-hidden="true">→</span>
+            </a>
+          </h3>
           {project.featured && (
             <span className="rounded-full border border-[#fbbf24]/30 bg-[#fbbf24]/10 px-2.5 py-0.5 font-mono text-[11px] text-[#fbbf24]">
               Sorotan
@@ -43,7 +51,7 @@ export function ProjectDetail({ project }: DetailProps) {
           href={project.repoUrl}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center rounded-xl border border-[#8b5cf6]/40 bg-[#151522] px-3.5 py-1.5 font-medium text-[#b9a3ff] no-underline hover:bg-[#8b5cf6]/15"
+          className="relative inline-flex items-center rounded-xl border border-[#8b5cf6]/40 bg-[#151522] px-3.5 py-1.5 font-medium text-[#b9a3ff] no-underline hover:bg-[#8b5cf6]/15"
         >
           Kode sumber
         </a>
@@ -52,7 +60,7 @@ export function ProjectDetail({ project }: DetailProps) {
             href={project.demoUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center rounded-xl border border-[#22d3ee]/35 bg-[#151522] px-3.5 py-1.5 font-medium text-[#22d3ee] no-underline hover:bg-[#22d3ee]/10"
+            className="relative inline-flex items-center rounded-xl border border-[#22d3ee]/35 bg-[#151522] px-3.5 py-1.5 font-medium text-[#22d3ee] no-underline hover:bg-[#22d3ee]/10"
           >
             Demo
           </a>
@@ -67,7 +75,7 @@ export function ProjectCatalog({ catalog }: { catalog: Catalog }) {
   const found = results({ ...catalog, query })
   return (
     <section className="space-y-4">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+      <div className="relative flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <h2 className="text-2xl font-bold text-[#f5f5fa]">Proyek</h2>
         <label className="flex flex-col gap-1.5 text-xs font-medium text-[#a6a4bc] sm:flex-row sm:items-center">
           <span>Cari proyek</span>
