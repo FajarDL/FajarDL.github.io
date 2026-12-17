@@ -15,7 +15,9 @@ test('static project remains available without scripts', async ({
 test('search and local command on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
-  await page.locator('astro-island[ssr]').first().waitFor({ state: 'detached' })
+  await expect(
+    page.locator('astro-island[component-export="ProjectCatalog"]:not([ssr])'),
+  ).toBeAttached()
   const input = page.getByRole('searchbox')
   const timai = page
     .locator('article#timai-api')
@@ -26,6 +28,9 @@ test('search and local command on mobile', async ({ page }) => {
   await expect(page.getByText('Tidak ada proyek yang cocok.')).toBeVisible()
   await input.fill('timai')
   await expect(timai).toBeVisible()
+  await expect(
+    page.locator('astro-island[component-export="Terminal"]:not([ssr])'),
+  ).toBeAttached()
   await page
     .getByRole('textbox', { name: 'Terminal', exact: true })
     .fill('projects')
