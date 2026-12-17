@@ -555,6 +555,19 @@
     }
 
     @media (max-width: 420px) {
+      .header-inner {
+        flex-wrap: wrap;
+        height: auto;
+        min-height: 68px;
+        padding-block: 10px;
+        gap: 8px;
+      }
+
+      .header-actions {
+        flex-wrap: wrap;
+        max-width: 100%;
+      }
+
       .quality-pills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .identity-panel,
       .core-panel,
