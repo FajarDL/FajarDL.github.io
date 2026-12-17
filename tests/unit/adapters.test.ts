@@ -18,7 +18,7 @@ it('distinguishes missing data, empty results and zero stars', () => {
   expect(activitySummary(activity.ready)).toContain('0 bintang')
   expect(activitySummary(activity.stale)).toContain(activity.stale.fetchedAt)
 })
-it('only handles supported demo commands', () => {
+it('handles catalog and unknown commands', () => {
   expect(command('PROJECTS', catalog.projects)).toBe('TimAI API')
   expect(command('help', [])).toContain('projects')
   expect(command('unknown', [])).toContain('tidak dikenal')

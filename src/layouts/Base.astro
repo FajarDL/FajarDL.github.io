@@ -1,8 +1,10 @@
 ---
 import '../styles/global.css'
+import { projects } from '../data/public'
 interface Props {
   title: string
   description: string
+  projectId?: string
 }
 const canonical = new URL(Astro.url.pathname, Astro.site)
 ---
@@ -19,7 +21,47 @@ const canonical = new URL(Astro.url.pathname, Astro.site)
     <meta property="og:description" content={Astro.props.description} />
     <meta property="og:url" content={canonical} />
   </head>
-  <body>
+  <body
+    data-project-ids={JSON.stringify(projects.map((p) => p.id))}
+    data-current-project={Astro.props.projectId}
+    data-skill-ids={JSON.stringify([
+      ...new Set(projects.flatMap((p) => p.technologies)),
+    ])}
+  >
     <slot />
+    <script>
+      import { interactions } from '../lib/interactions'
+      const { projectIds, currentProject, skillIds } = document.body.dataset
+      const modules = Array.from(
+        document.querySelectorAll<HTMLElement>('main [data-module-id]'),
+      ).filter((el) => el.dataset.moduleId && !el.hidden)
+      interactions.start(
+        {
+          projects: JSON.parse(projectIds ?? '[]'),
+          skills: JSON.parse(skillIds ?? '[]'),
+          modules: modules.map((el) => el.dataset.moduleId!),
+        },
+        currentProject,
+      )
+      window.addEventListener('pageshow', (event) => {
+        if (event.persisted) interactions.refresh()
+      })
+      window.addEventListener('storage', (event) => {
+        if (event.key === 'fajardl.progress.v1') interactions.refresh()
+      })
+      if (modules.length && 'IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue
+            interactions.track(
+              'module:seen',
+              (entry.target as HTMLElement).dataset.moduleId!,
+            )
+            observer.unobserve(entry.target)
+          }
+        })
+        for (const el of modules) observer.observe(el)
+      }
+    </script>
   </body>
 </html>
