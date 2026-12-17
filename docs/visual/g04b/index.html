@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>G04B · Pilih Konsep Visual — FajarDL</title>
+  <style>
+    :root {
+      --bg: #0b0b12;
+      --surface: #13131f;
+      --border: rgba(245, 245, 250, 0.14);
+      --text: #f5f5fa;
+      --muted: #a6a4bc;
+      --accent: #b9a3ff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      padding: 40px 20px;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    h1 { font-size: clamp(1.75rem, 3vw, 2.5rem); margin-bottom: 8px; }
+    p.lead { color: var(--muted); margin-bottom: 32px; max-width: 60ch; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .choice {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .choice h2 { font-size: 1.25rem; color: var(--accent); }
+    .choice p { color: var(--muted); font-size: 0.95rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    a.btn {
+      display: inline-block;
+      padding: 10px 16px;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    a.btn.primary { background: #8b5cf6; border-color: #8b5cf6; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>G04B · Eksplorasi Desain Visual</h1>
+    <p class="lead">
+      Dua alternatif komposisi dan pengalaman pengguna untuk portofolio Fajar Daya Lutfiana sebelum melanjutkan ke G05.
+    </p>
+    <div class="grid">
+      <article class="choice">
+        <div>
+          <h2>Konsep A · Editorial Interactive</h2>
+          <p>
+            Tipografi ekspresif, komposisi asimetris dengan garis tipis 1px, negative space terarah, dan pembuka berbasis pertanyaan nyata TimAI API.
+          </p>
+        </div>
+        <div class="actions">
+          <a class="btn primary" href="konsep-a.html">Buka Konsep A</a>
+          <a class="btn" href="timai-a.html">Detail TimAI (A)</a>
+        </div>
+      </article>
+      <article class="choice">
+        <div>
+          <h2>Konsep B · Manhwa Inspired</h2>
+          <p>
+            Ritme membaca vertikal ala panel manhwa, bingkai tegas, daftar isi 4 karya di layar awal, dan nuansa sistem interaktif yang subtil.
+          </p>
+        </div>
+        <div class="actions">
+          <a class="btn primary" href="konsep-b.html">Buka Konsep B</a>
+          <a class="btn" href="timai-b.html">Detail TimAI (B)</a>
+        </div>
+      </article>
+    </div>
+  </main>
+</body>
+</html>
