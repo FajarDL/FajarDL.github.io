@@ -1,0 +1,24 @@
+---
+import type { HomeProps } from '../contracts'
+import {
+  ProjectCatalog,
+  ActivityPanel,
+  Terminal,
+  GraphicsControl,
+} from './Modules'
+type Props = HomeProps
+const { name, catalog, activity, preferences, visits } = Astro.props
+---
+
+<main class="mx-auto max-w-3xl space-y-8 px-6 py-12">
+  <header>
+    <p class="text-violet-300">Pratinjau teknis · C01</p>
+    <h1 class="text-3xl font-bold">{name}</h1>
+    <p>Generalis teknologi · AI dan keamanan siber</p>
+  </header>
+  <ProjectCatalog catalog={catalog} client:load />
+  <ActivityPanel activity={activity} />
+  <Terminal projects={catalog.projects} client:load />
+  <GraphicsControl preferences={preferences} />
+  {visits && <p>Kunjungan · 7 hari terakhir — {visits.visits}</p>}
+</main>

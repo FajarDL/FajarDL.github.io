@@ -1,0 +1,18 @@
+@import 'tailwindcss';
+body {
+  color-scheme: dark;
+  background: #151424;
+  color: #faf7ff;
+}
+a {
+  color: #b9a3ff;
+  text-decoration: underline;
+}
+input,
+button,
+select {
+  border: 1px solid #77728e;
+  padding: 0.4rem;
+  border-radius: 0.5rem;
+  max-width: 100%;
+}
