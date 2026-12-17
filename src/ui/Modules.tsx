@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type {
   Activity,
   Catalog,
@@ -6,8 +6,9 @@ import type {
   Preferences,
   TerminalProps,
 } from '../contracts'
-import { activitySummary, command } from '../lib/adapters'
+import { activitySummary } from '../lib/adapters'
 import { useCatalog } from '../lib/catalog'
+import { badges, interactions } from '../lib/interactions'
 
 function formatWib(iso: string): string {
   try {
@@ -426,40 +427,16 @@ export function ActivityPanel({ activity }: { activity: Activity }) {
   )
 }
 
-const BADGE_LIST = [
-  {
-    id: 'first-contact',
-    name: 'Kontak Pertama',
-    desc: 'Mengaktifkan inti sistem',
-  },
-  {
-    id: 'curiosity',
-    name: 'Rasa Ingin Tahu',
-    desc: 'Membuka 3 keahlian berbeda',
-  },
-  { id: 'explorer', name: 'Penjelajah', desc: 'Mengunjungi semua modul' },
-  {
-    id: 'project-hunter',
-    name: 'Pemburu Proyek',
-    desc: 'Membuka 1 studi kasus',
-  },
-  { id: 'collector', name: 'Kolektor', desc: 'Membuka semua studi kasus' },
-  { id: 'terminal-access', name: 'Akses Terminal', desc: 'Membuka terminal' },
-  { id: 'command-master', name: 'Ahli Perintah', desc: '5 perintah unik sah' },
-  {
-    id: 'welcome-back',
-    name: 'Selamat Kembali',
-    desc: 'Sesi kunjungan berikutnya',
-  },
-]
-
 export function StaticCoreButton() {
   const [pulseCount, setPulseCount] = useState(0)
 
   return (
     <button
       type="button"
-      onClick={() => setPulseCount((c) => c + 1)}
+      onClick={() => {
+        setPulseCount((c) => c + 1)
+        interactions.track('core:activate', null)
+      }}
       className="group relative flex w-full flex-col items-center justify-center rounded-[18px] border border-[#b9a3ff]/15 bg-[#0d0d16]/75 p-4 text-center transition hover:border-[#8b5cf6]/50"
       aria-label="Aktifkan inti sistem statis"
     >
@@ -509,11 +486,26 @@ export function StaticCoreButton() {
   )
 }
 
-export function AchievementsPanel({
-  earnedIds = [],
-}: {
-  earnedIds?: string[]
-}) {
+export function AchievementsPanel() {
+  const [earned, setEarned] = useState<string[]>([])
+  const [notice, setNotice] = useState<string | null>(null)
+  const badgeEntries = Object.entries(badges) as [keyof typeof badges, string][]
+
+  useEffect(() => {
+    const sync = () => {
+      const snap = interactions.snapshot()
+      setEarned(snap.earned)
+      const notices = interactions.takeNotices()
+      if (notices.length > 0) {
+        const lastId = notices[notices.length - 1] as keyof typeof badges
+        const lastTitle = badges[lastId]
+        if (lastTitle) setNotice(`Lencana terbuka: ${lastTitle}`)
+      }
+    }
+    sync()
+    return interactions.subscribe(sync)
+  }, [])
+
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -521,15 +513,32 @@ export function AchievementsPanel({
           Pencapaian Pengunjung
         </h2>
         <span className="font-mono text-xs text-[#b9a3ff]">
-          {earnedIds.length} / {BADGE_LIST.length} terbuka
+          {earned.length} / {badgeEntries.length} terbuka
         </span>
       </div>
+      {notice && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-center justify-between gap-2 rounded-xl border border-[#fbbf24]/40 bg-[#211e35] px-3.5 py-2 font-mono text-xs text-[#fbbf24]"
+        >
+          <span>{notice}</span>
+          <button
+            type="button"
+            onClick={() => setNotice(null)}
+            className="text-[#a6a4bc] hover:text-[#f5f5fa]"
+            aria-label="Tutup pemberitahuan lencana"
+          >
+            ✕
+          </button>
+        </div>
+      )}
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-        {BADGE_LIST.map((badge) => {
-          const unlocked = earnedIds.includes(badge.id)
+        {badgeEntries.map(([id, title]) => {
+          const unlocked = earned.includes(id)
           return (
             <div
-              key={badge.id}
+              key={id}
               className={`rounded-xl border p-3 transition ${
                 unlocked
                   ? 'border-[#fbbf24]/45 bg-[#211e35]'
@@ -538,7 +547,7 @@ export function AchievementsPanel({
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono text-xs font-semibold text-[#f5f5fa]">
-                  {badge.name}
+                  {title}
                 </span>
                 <span
                   className={`rounded-full px-2 py-0.5 font-mono text-[10px] ${
@@ -550,7 +559,6 @@ export function AchievementsPanel({
                   {unlocked ? 'Terbuka' : 'Terkunci'}
                 </span>
               </div>
-              <p className="mt-1 text-xs text-[#a6a4bc]">{badge.desc}</p>
             </div>
           )
         })}
@@ -560,14 +568,26 @@ export function AchievementsPanel({
 }
 
 export function Terminal({ projects }: TerminalProps) {
-  const [open, setOpen] = useState(true)
-  const [reply, setReply] = useState('')
-  const [history, setHistory] = useState<{ cmd: string; out: string }[]>([])
+  const [open, setOpen] = useState(false)
+  const [reply, setReply] = useState<{
+    text: string
+    href?: string
+    action?: string
+  }>({ text: '' })
+  const [history, setHistory] = useState<
+    { cmd: string; text: string; href?: string }[]
+  >([])
   const triggerRef = useRef<HTMLButtonElement | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
 
-  useMemo(() => {
-    if (typeof window === 'undefined') return
+  useEffect(() => {
+    if (open) {
+      interactions.track('terminal:open', null)
+      inputRef.current?.focus()
+    }
+  }, [open])
+
+  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null
       const typing =
@@ -579,15 +599,16 @@ export function Terminal({ projects }: TerminalProps) {
 
       if (e.altKey && e.shiftKey && e.key.toLowerCase() === 't' && !typing) {
         e.preventDefault()
-        setOpen((prev) => {
-          const next = !prev
-          if (next) setTimeout(() => inputRef.current?.focus(), 0)
-          else setTimeout(() => triggerRef.current?.focus(), 0)
-          return next
-        })
+        if (open) {
+          setOpen(false)
+          triggerRef.current?.focus()
+        } else {
+          setOpen(true)
+        }
       } else if (e.key === 'Escape' && open) {
+        e.preventDefault()
         setOpen(false)
-        setTimeout(() => triggerRef.current?.focus(), 0)
+        triggerRef.current?.focus()
       }
     }
     window.addEventListener('keydown', onKeyDown)
@@ -600,13 +621,7 @@ export function Terminal({ projects }: TerminalProps) {
         <button
           ref={triggerRef}
           type="button"
-          onClick={() => {
-            setOpen((prev) => {
-              const next = !prev
-              if (next) setTimeout(() => inputRef.current?.focus(), 0)
-              return next
-            })
-          }}
+          onClick={() => setOpen((prev) => !prev)}
           aria-expanded={open}
           aria-label="Buka terminal"
           className="inline-flex items-center gap-2 rounded-xl border border-[#b9a3ff]/20 bg-[#0d0d16] px-3.5 py-2 font-mono text-xs text-[#f5f5fa] hover:border-[#8b5cf6]"
@@ -624,38 +639,44 @@ export function Terminal({ projects }: TerminalProps) {
           onSubmit={(e) => {
             e.preventDefault()
             const line = String(new FormData(e.currentTarget).get('line') ?? '')
-            const trimmed = line.trim().toLowerCase()
-            if (trimmed === 'clear') {
+            const res = interactions.run(line, projects)
+            if (res.action === 'clear') {
               setHistory([])
-              setReply('')
+              setReply({ text: '' })
               e.currentTarget.reset()
               return
             }
-            if (trimmed === 'exit') {
+            if (res.action === 'exit') {
               setOpen(false)
-              setTimeout(() => triggerRef.current?.focus(), 0)
+              triggerRef.current?.focus()
               return
             }
-            const out = command(line, projects)
-            setReply(out)
+            if (res.action === 'navigate' && res.href) {
+              window.location.assign(res.href)
+              return
+            }
+            setReply({ text: res.text, href: res.href, action: res.action })
             if (line.trim()) {
-              setHistory((prev) => [...prev.slice(-4), { cmd: line, out }])
+              setHistory((prev) => [
+                ...prev.slice(-4),
+                { cmd: line, text: res.text, href: res.href },
+              ])
             }
             e.currentTarget.reset()
           }}
-          className="space-y-3 rounded-[18px] border border-[#b9a3ff]/15 bg-[#0d0d16] p-4 font-mono text-sm"
+          className="min-w-0 space-y-3 rounded-[18px] border border-[#b9a3ff]/15 bg-[#0d0d16] p-4 font-mono text-sm"
         >
           {history.length > 0 && (
-            <div className="space-y-1 border-b border-[#b9a3ff]/10 pb-2 text-xs text-[#a6a4bc]">
+            <div className="min-w-0 space-y-1 border-b border-[#b9a3ff]/10 pb-2 text-xs text-[#a6a4bc] [overflow-wrap:anywhere]">
               {history.map((item, idx) => (
-                <div key={idx}>
+                <div key={idx} className="min-w-0">
                   <span className="text-[#b9a3ff]">&gt; {item.cmd}</span>
-                  <div className="pl-3 text-[#f5f5fa]/85">{item.out}</div>
+                  <div className="pl-3 text-[#f5f5fa]/85">{item.text}</div>
                 </div>
               ))}
             </div>
           )}
-          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+          <div className="flex min-w-0 flex-col gap-2.5 sm:flex-row sm:items-center">
             <label className="flex min-w-0 flex-1 flex-col gap-1.5 text-[#b9a3ff] sm:flex-row sm:items-center">
               <span className="shrink-0">Terminal</span>
               <input
@@ -673,8 +694,19 @@ export function Terminal({ projects }: TerminalProps) {
               Jalankan
             </button>
           </div>
-          <output className="block min-h-[1.25rem] text-xs text-[#22d3ee]">
-            {reply}
+          <output className="block min-h-[1.25rem] min-w-0 text-xs text-[#22d3ee] [overflow-wrap:anywhere]">
+            {reply.action === 'link' && reply.href ? (
+              <a
+                href={reply.href}
+                target="_blank"
+                rel="noreferrer"
+                className="text-[#22d3ee] underline"
+              >
+                {reply.text}
+              </a>
+            ) : (
+              reply.text
+            )}
           </output>
         </form>
       )}
@@ -683,15 +715,34 @@ export function Terminal({ projects }: TerminalProps) {
 }
 
 export function GraphicsControl({ preferences }: { preferences: Preferences }) {
-  const [requested, setRequested] = useState(preferences.qualityRequested)
+  const [quality, setQuality] = useState(preferences.qualityRequested)
+  const [reduced, setReduced] = useState(false)
+
+  useEffect(() => {
+    const sync = () => setQuality(interactions.snapshot().quality)
+    sync()
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    setReduced(mq.matches)
+    const onChange = (e: MediaQueryListEvent) => setReduced(e.matches)
+    mq.addEventListener?.('change', onChange)
+    const unsub = interactions.subscribe(sync)
+    return () => {
+      mq.removeEventListener?.('change', onChange)
+      unsub()
+    }
+  }, [])
+
   const effective =
-    requested === 'auto' ? preferences.qualityEffective : requested
+    reduced || quality === 'low' ? 'low' : quality === 'auto' ? 'high' : quality
 
   return (
     <div className="space-y-2 rounded-xl border border-[#b9a3ff]/15 bg-[#0d0d16]/75 px-3.5 py-2.5 text-xs text-[#a6a4bc]">
       <div className="flex items-center justify-between gap-2">
         <span>Kualitas grafis</span>
-        <span className="font-mono text-[#b9a3ff]">Efektif: {effective}</span>
+        <span className="font-mono text-[#b9a3ff]">
+          Efektif: {effective}
+          {reduced ? ' (Minim Gerak)' : ''}
+        </span>
       </div>
       <div
         className="grid grid-cols-2 gap-1.5 sm:grid-cols-4"
@@ -709,10 +760,13 @@ export function GraphicsControl({ preferences }: { preferences: Preferences }) {
           <button
             key={val}
             type="button"
-            aria-pressed={requested === val}
-            onClick={() => setRequested(val)}
+            aria-pressed={quality === val}
+            onClick={() => {
+              interactions.setQuality(val)
+              setQuality(val)
+            }}
             className={`rounded-lg border px-2 py-1 font-mono text-[11px] transition ${
-              requested === val
+              quality === val
                 ? 'border-[#8b5cf6] bg-[#8b5cf6]/25 text-[#f5f5fa]'
                 : 'border-[#b9a3ff]/15 bg-[#151522] text-[#a6a4bc]'
             }`}
@@ -727,20 +781,33 @@ export function GraphicsControl({ preferences }: { preferences: Preferences }) {
 
 export function LightweightCursor() {
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null)
+  const [enabled, setEnabled] = useState(false)
 
-  useMemo(() => {
-    if (typeof window === 'undefined') return
-    const fine = window.matchMedia('(pointer: fine)').matches
-    const reduced = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    ).matches
-    if (!fine || reduced) return
+  useEffect(() => {
+    const check = () => {
+      const fine = window.matchMedia('(pointer: fine)').matches
+      const reduced = window.matchMedia(
+        '(prefers-reduced-motion: reduce)',
+      ).matches
+      const low = interactions.snapshot().quality === 'low'
+      setEnabled(fine && !reduced && !low)
+    }
+    check()
+    const unsub = interactions.subscribe(check)
+    return unsub
+  }, [])
+
+  useEffect(() => {
+    if (!enabled) {
+      setPos(null)
+      return
+    }
     const onMove = (e: MouseEvent) => setPos({ x: e.clientX, y: e.clientY })
     window.addEventListener('mousemove', onMove, { passive: true })
     return () => window.removeEventListener('mousemove', onMove)
-  }, [])
+  }, [enabled])
 
-  if (!pos) return null
+  if (!enabled || !pos) return null
 
   return (
     <div

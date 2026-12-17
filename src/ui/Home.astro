@@ -36,7 +36,11 @@ const featuredProject =
 </header>
 
 <main class="mx-auto max-w-6xl space-y-8 px-4 py-7 sm:px-6 sm:py-10">
-  <section aria-labelledby="sys00-title" class="space-y-3">
+  <section
+    data-module-id="sys-00"
+    aria-labelledby="sys00-title"
+    class="space-y-3"
+  >
     <p class="inline-flex items-center gap-2 font-mono text-xs tracking-wider text-[#b9a3ff] uppercase">
       <span class="h-2 w-2 rounded-full bg-[#22d3ee]" aria-hidden="true"></span>
       SYS.00 · Ikhtisar Sistem
@@ -99,49 +103,8 @@ const featuredProject =
         aria-label="Hybrid Core Statis dan Kontrol Grafis"
         class="flex flex-col justify-between gap-4 rounded-[22px] border border-[#b9a3ff]/15 bg-gradient-to-b from-[#211e35]/80 to-[#151522] p-5 lg:col-span-5"
       >
-        <div class="relative grid min-h-[220px] place-items-center rounded-[18px] border border-[#b9a3ff]/15 bg-[#0d0d16]/75 p-4">
-          <svg
-            class="core-svg-animated h-44 w-44 max-w-full"
-            viewBox="0 0 200 200"
-            fill="none"
-            aria-hidden="true"
-          >
-            <circle
-              cx="100"
-              cy="100"
-              r="78"
-              stroke="rgba(185,163,255,0.24)"
-              stroke-dasharray="4 6"
-            ></circle>
-            <polygon
-              points="100,26 164,63 164,137 100,174 36,137 36,63"
-              stroke="#8B5CF6"
-              stroke-width="1.6"
-              fill="rgba(139,92,246,0.08)"
-            ></polygon>
-            <polygon
-              points="100,48 144,74 144,126 100,152 56,126 56,74"
-              stroke="#22D3EE"
-              stroke-width="1.2"
-              fill="rgba(34,211,238,0.06)"
-            ></polygon>
-            <circle
-              cx="100"
-              cy="100"
-              r="18"
-              fill="#B9A3FF"
-              fill-opacity="0.28"
-              stroke="#F5F5FA"
-              stroke-width="1.2"
-            ></circle>
-          </svg>
-          <div class="flex w-full items-center justify-between pt-2 font-mono text-[11px] text-[#a6a4bc]">
-            <span>HYBRID CORE · STATIS</span>
-            <span>Mode: {preferences.qualityEffective}</span>
-          </div>
-        </div>
-
-        <GraphicsControl preferences={preferences} />
+        <StaticCoreButton client:visible />
+        <GraphicsControl preferences={preferences} client:load />
       </aside>
     </div>
   </section>
@@ -189,6 +152,7 @@ const featuredProject =
 
   <section
     id="katalog-proyek"
+    data-module-id="sys-03"
     tabindex="-1"
     style="scroll-margin-top: 5rem"
     aria-label="Katalog Proyek dan Aktivitas"
@@ -202,16 +166,18 @@ const featuredProject =
   </section>
 
   <section
+    data-module-id="sys-04"
     aria-label="Pencapaian Pengunjung"
     class="rounded-[22px] border border-[#b9a3ff]/15 bg-[#151522] p-5 sm:p-7"
   >
     <p class="mb-3 font-mono text-xs text-[#b9a3ff] uppercase">
       SYS.04 · Delapan Lencana Lokal
     </p>
-    <AchievementsPanel />
+    <AchievementsPanel client:load />
   </section>
 
   <section
+    data-module-id="sys-05"
     aria-label="Terminal Interaktif"
     class="rounded-[22px] border border-[#b9a3ff]/15 bg-[#151522] p-5 sm:p-7"
   >
@@ -223,7 +189,10 @@ const featuredProject =
 
   <LightweightCursor client:idle />
 
-  <footer class="flex flex-wrap items-center justify-between gap-3 rounded-[22px] border border-[#b9a3ff]/15 bg-[#151522] px-6 py-4 text-sm text-[#a6a4bc]">
+  <footer
+    data-module-id="sys-06"
+    class="flex flex-wrap items-center justify-between gap-3 rounded-[22px] border border-[#b9a3ff]/15 bg-[#151522] px-6 py-4 text-sm text-[#a6a4bc]"
+  >
     <div class="flex flex-wrap items-center gap-3">
       <strong class="text-[#f5f5fa]">SYS.06 · Koneksi</strong>
       <a href="https://github.com/FajarDL" target="_blank" rel="noreferrer">
