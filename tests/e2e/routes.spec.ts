@@ -55,7 +55,9 @@ test('TimAI melalui keyboard di ponsel', async ({ page }) => {
   await expect(page.locator('#katalog-proyek')).toBeInViewport()
   const search = page.getByRole('searchbox')
   const timai = page.getByRole('link', { name: 'TimAI API', exact: true })
-  await page.locator('astro-island[ssr]').first().waitFor({ state: 'detached' })
+  await expect(
+    page.locator('astro-island[component-export="ProjectCatalog"]:not([ssr])'),
+  ).toBeAttached()
   const filters = page.locator('#katalog-proyek button[aria-pressed]')
   const filterCount = await filters.count()
   if (
