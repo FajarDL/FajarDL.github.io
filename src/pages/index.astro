@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro'
 import Home from '../ui/Home.astro'
-import { projects } from '../data/projects'
+import { projects, activity } from '../data/public'
 ---
 
 <Base
@@ -16,7 +16,7 @@ import { projects } from '../data/projects'
       activeCategories: [],
       activeTechnologies: [],
     }}
-    activity={{ status: 'unavailable', fetchedAt: null }}
+    activity={activity}
     preferences={{ qualityRequested: 'auto', qualityEffective: 'low' }}
   />
 </Base>
