@@ -6,6 +6,9 @@ import {
   ActivityPanel,
   Terminal,
   GraphicsControl,
+  StaticCoreButton,
+  AchievementsPanel,
+  LightweightCursor,
 } from './Modules'
 
 type Props = HomeProps
@@ -199,6 +202,16 @@ const featuredProject =
   </section>
 
   <section
+    aria-label="Pencapaian Pengunjung"
+    class="rounded-[22px] border border-[#b9a3ff]/15 bg-[#151522] p-5 sm:p-7"
+  >
+    <p class="mb-3 font-mono text-xs text-[#b9a3ff] uppercase">
+      SYS.04 · Delapan Lencana Lokal
+    </p>
+    <AchievementsPanel />
+  </section>
+
+  <section
     aria-label="Terminal Interaktif"
     class="rounded-[22px] border border-[#b9a3ff]/15 bg-[#151522] p-5 sm:p-7"
   >
@@ -207,6 +220,8 @@ const featuredProject =
     </p>
     <Terminal projects={catalog.projects} client:load />
   </section>
+
+  <LightweightCursor client:idle />
 
   <footer class="flex flex-wrap items-center justify-between gap-3 rounded-[22px] border border-[#b9a3ff]/15 bg-[#151522] px-6 py-4 text-sm text-[#a6a4bc]">
     <div class="flex flex-wrap items-center gap-3">
