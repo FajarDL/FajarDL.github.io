@@ -9,6 +9,7 @@ Struktur berikut adalah usulan untuk repo yang belum memiliki aplikasi. Jika ada
 | src/ui/, src/styles/, src/scene/, public/visual/, docs/visual/ | Gemini | Komponen, CSS, token, ikon, animasi dan aset. Pengecualian hanya komponen sementara C01 yang diserahkan ke Gemini setelah integrasi. |
 | tests/unit/, tests/e2e/, tests/fixtures/ | ChatGPT | Tes fungsi, integrasi lintas halaman, fixture publik yang dapat dipakai keduanya. |
 | tests/visual/, tests/ui/ | Gemini | Tes komponen, interaksi, aksesibilitas dan perbandingan tampilan. Konfigurasi runner tetap milik ChatGPT. |
+| .agents/skills/fajardl-design/, AGENTS.md, GEMINI.md | ChatGPT | Panduan desain bersama dan pemeriksaan teknis. Gemini memakai panduan ini untuk pekerjaan visual. |
 | docs/kolaborasi/, panduan operasi | ChatGPT | Catat keputusan yang diterima. Status harian disimpan di Issue atau salinan Fajar. |
 | Fakta profil, CV, pengalaman, sertifikasi dan rilis | Fajar | Penetapan fakta dan keputusan rilis. ChatGPT memasukkan konten yang sudah diberikan. |
 
