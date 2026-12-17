@@ -31,6 +31,11 @@ test('search and local command on mobile', async ({ page }) => {
   await expect(
     page.locator('astro-island[component-export="Terminal"]:not([ssr])'),
   ).toBeAttached()
+  const opener = page.getByRole('button', {
+    name: 'Buka terminal',
+    exact: true,
+  })
+  if (await opener.isVisible()) await opener.click()
   await page
     .getByRole('textbox', { name: 'Terminal', exact: true })
     .fill('projects')
