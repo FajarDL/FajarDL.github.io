@@ -15,11 +15,18 @@ test('search and local command on mobile', async ({ page }) => {
   await page.goto('/')
   await page.locator('astro-island[ssr]').first().waitFor({ state: 'detached' })
   const input = page.getByRole('searchbox')
+  const timai = page
+    .locator('article#timai-api')
+    .getByRole('heading', { name: 'TimAI API', exact: true })
+  await expect(timai).toBeVisible()
   await input.fill('xyz')
+  await expect(timai).toHaveCount(0)
   await expect(page.getByText('Tidak ada proyek yang cocok.')).toBeVisible()
   await input.fill('timai')
-  await expect(page.getByRole('heading', { name: 'TimAI API' })).toBeVisible()
-  await page.getByLabel('Terminal').fill('projects')
+  await expect(timai).toBeVisible()
+  await page
+    .getByRole('textbox', { name: 'Terminal', exact: true })
+    .fill('projects')
   await page.getByRole('button', { name: 'Jalankan' }).click()
   await expect(page.locator('output')).toHaveText('TimAI API')
   expect(
