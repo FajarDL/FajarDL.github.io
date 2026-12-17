@@ -1,15 +1,15 @@
 import { test, expect } from '@playwright/test'
 import { projects, projectPath } from '../../src/data/projects'
 
-for (const width of [390, 1440]) {
+for (const width of [320, 360, 390, 768, 1440]) {
   test('Studi kasus statis pada ' + width, async ({ browser }) => {
     const page = await browser.newPage({
       javaScriptEnabled: false,
       viewport: { width, height: 844 },
     })
     await page.goto('/')
-    const nav = page.getByRole('navigation', { name: 'Studi kasus' })
-    await expect(nav.getByRole('link')).toHaveCount(4)
+    const nav = page.locator('#katalog-proyek')
+    await expect(nav.locator('h3 a')).toHaveCount(4)
     for (const project of projects) {
       const path = projectPath(project)
       await nav.getByRole('link', { name: project.title, exact: true }).click()
@@ -30,11 +30,33 @@ for (const width of [390, 1440]) {
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
       ).toBeLessThanOrEqual(width)
-      await page
-        .getByRole('link', { name: /Kembali ke daftar studi kasus/ })
-        .click()
-      await expect(page.locator('#studi-kasus')).toBeInViewport()
+      await page.getByRole('link', { name: /Kembali ke katalog/ }).click()
+      await expect(page.locator('#katalog-proyek')).toBeInViewport()
     }
     await page.close()
   })
 }
+
+test('TimAI melalui keyboard di ponsel', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.goto('/')
+  await expect(page.locator('nav#studi-kasus')).toHaveCount(0)
+  const featured = page.getByRole('link', { name: /Baca studi kasus/ })
+  for (let i = 0; i < 2; i++) await page.keyboard.press('Tab')
+  await expect(featured).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/projects\/timai-api\/$/)
+  await page.reload()
+  await page.keyboard.press('Tab')
+  await expect(
+    page.getByRole('link', { name: /Kembali ke katalog/ }),
+  ).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#katalog-proyek')).toBeInViewport()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('searchbox')).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(
+    page.getByRole('link', { name: 'TimAI API', exact: true }),
+  ).toBeFocused()
+})

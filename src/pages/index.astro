@@ -1,25 +1,13 @@
 ---
 import Base from '../layouts/Base.astro'
 import Home from '../ui/Home.astro'
-import { projects, projectPath } from '../data/projects'
+import { projects } from '../data/projects'
 ---
 
 <Base
   title="Fajar Daya Lutfiana · Portofolio"
   description="Karya Fajar Daya Lutfiana di bidang aplikasi web, otomasi dan kecerdasan buatan."
 >
-  <nav
-    id="studi-kasus"
-    aria-label="Studi kasus"
-    class="mx-auto flex max-w-6xl flex-wrap gap-x-5 gap-y-2 px-4 py-3 text-sm sm:px-6"
-  >
-    <span class="font-semibold">Studi kasus</span>
-    {projects.map((project) => (
-      <a class="underline underline-offset-4" href={projectPath(project)}>
-        {project.title}
-      </a>
-    ))}
-  </nav>
   <Home
     name="Fajar Daya Lutfiana"
     catalog={{
