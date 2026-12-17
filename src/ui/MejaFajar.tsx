@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { KeyboardEvent } from 'react'
 import type { Project } from '../contracts'
 import { projectPath } from '../data/projects'
 
@@ -13,20 +14,20 @@ interface DeskItem {
 
 const DESK_ITEMS: DeskItem[] = [
   {
-    slug: 'timai-api',
-    shortLabel: 'TimAI API',
-    objectName: 'Monitor',
-    x: 41,
-    y: 40,
-    h: 42,
-  },
-  {
     slug: 'bacabaca',
     shortLabel: 'BacaBaca',
     objectName: 'Buku',
     x: 13,
     y: 60,
     h: 27,
+  },
+  {
+    slug: 'timai-api',
+    shortLabel: 'TimAI API',
+    objectName: 'Monitor',
+    x: 41,
+    y: 40,
+    h: 42,
   },
   {
     slug: 'si-rotasi',
@@ -56,9 +57,10 @@ export function MejaFajar({ projects }: { projects: Project[] }) {
     [projects],
   )
 
-  const [activeSlug, setActiveSlug] = useState(
-    () => availableItems[0]?.slug ?? '',
-  )
+  const [activeSlug, setActiveSlug] = useState(() => {
+    const timai = availableItems.find((d) => d.slug === 'timai-api')
+    return timai?.slug ?? availableItems[0]?.slug ?? ''
+  })
   const [imgError, setImgError] = useState(false)
 
   const scrollRef = useRef<HTMLDivElement | null>(null)
@@ -78,23 +80,45 @@ export function MejaFajar({ projects }: { projects: Project[] }) {
     }
   }, [])
 
+  const centerActiveItem = useCallback(
+    (behavior: ScrollBehavior) => {
+      const container = scrollRef.current
+      if (!container || imgError || !activeEntry) return
+      const targetX = (activeEntry.x / 100) * container.scrollWidth
+      const maxScroll = Math.max(
+        0,
+        container.scrollWidth - container.clientWidth,
+      )
+      const nextLeft = Math.max(
+        0,
+        Math.min(maxScroll, targetX - container.clientWidth / 2),
+      )
+      container.scrollTo({ left: nextLeft, behavior })
+    },
+    [activeEntry, imgError],
+  )
+
   useEffect(() => {
-    const container = scrollRef.current
-    if (!container || imgError || !activeEntry) return
-    const targetX = (activeEntry.x / 100) * container.scrollWidth
-    const maxScroll = Math.max(0, container.scrollWidth - container.clientWidth)
-    const nextLeft = Math.max(
-      0,
-      Math.min(maxScroll, targetX - container.clientWidth / 2),
-    )
     const reduced = window.matchMedia(
       '(prefers-reduced-motion: reduce)',
     ).matches
-    container.scrollTo({
-      left: nextLeft,
-      behavior: reduced ? 'auto' : 'smooth',
+    centerActiveItem(reduced ? 'auto' : 'smooth')
+  }, [centerActiveItem])
+
+  useEffect(() => {
+    const container = scrollRef.current
+    if (!container || imgError || typeof ResizeObserver === 'undefined') return
+    let prevWidth = container.clientWidth
+    const observer = new ResizeObserver(() => {
+      const nextWidth = container.clientWidth
+      if (nextWidth !== prevWidth) {
+        prevWidth = nextWidth
+        centerActiveItem('auto')
+      }
     })
-  }, [activeEntry, imgError])
+    observer.observe(container)
+    return () => observer.disconnect()
+  }, [centerActiveItem, imgError])
 
   if (!activeEntry) {
     return null
@@ -105,6 +129,19 @@ export function MejaFajar({ projects }: { projects: Project[] }) {
     setActiveSlug(availableItems[wrapped].slug)
     if (focusButton) {
       itemRefs.current[wrapped]?.focus()
+    }
+  }
+
+  const handleItemKeyDown = (
+    e: KeyboardEvent<HTMLButtonElement>,
+    idx: number,
+  ) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      e.preventDefault()
+      selectByIndex(idx + 1, true)
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault()
+      selectByIndex(idx - 1, true)
     }
   }
 
@@ -167,18 +204,7 @@ export function MejaFajar({ projects }: { projects: Project[] }) {
                       aria-pressed={selected}
                       aria-label={`${item.objectName}: ${item.project.title}`}
                       onClick={() => setActiveSlug(item.slug)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-                          e.preventDefault()
-                          selectByIndex(idx + 1, true)
-                        } else if (
-                          e.key === 'ArrowLeft' ||
-                          e.key === 'ArrowUp'
-                        ) {
-                          e.preventDefault()
-                          selectByIndex(idx - 1, true)
-                        }
-                      }}
+                      onKeyDown={(e) => handleItemKeyDown(e, idx)}
                       style={{
                         left: `${item.x}%`,
                         top: `${item.y}%`,
@@ -230,6 +256,7 @@ export function MejaFajar({ projects }: { projects: Project[] }) {
                     tabIndex={selected ? 0 : -1}
                     aria-pressed={selected}
                     onClick={() => setActiveSlug(item.slug)}
+                    onKeyDown={(e) => handleItemKeyDown(e, idx)}
                     className={`rounded-xl border px-3 py-1.5 font-mono text-xs ${
                       selected
                         ? 'border-[#ffcb70] bg-[#ffcb70]/15 text-[#fff8e9]'
@@ -246,7 +273,9 @@ export function MejaFajar({ projects }: { projects: Project[] }) {
 
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-1">
           <span className="font-mono text-[11px] text-[#c2c2d6]">
-            Geser meja atau gunakan panah kiri/kanan pada benda terpilih
+            {imgError
+              ? 'Gunakan panah kiri/kanan pada tombol pilihan'
+              : 'Geser meja atau gunakan panah kiri/kanan pada benda terpilih'}
           </span>
           <div className="flex gap-2">
             <button
