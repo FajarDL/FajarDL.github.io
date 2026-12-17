@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro'
+import Home from '../ui/Home.astro'
+import { timai } from '../data/timai'
+---
+
+<Base title="Fajar Daya Lutfiana · Portofolio">
+  <Home
+    name="Fajar Daya Lutfiana"
+    catalog={{
+      projects: [timai],
+      query: '',
+      activeCategories: [],
+      activeTechnologies: [],
+    }}
+    activity={{ status: 'unavailable', fetchedAt: null }}
+    preferences={{ qualityRequested: 'auto', qualityEffective: 'low' }}
+  />
+</Base>
