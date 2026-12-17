@@ -117,19 +117,19 @@ export function Terminal({ projects }: TerminalProps) {
       }}
       className="space-y-3 rounded-[18px] border border-[#b9a3ff]/15 bg-[#0d0d16] p-4 font-mono text-sm"
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <label className="flex min-w-0 flex-1 items-center gap-2 text-[#b9a3ff]">
-          <span>Terminal</span>
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+        <label className="flex min-w-0 flex-1 flex-col gap-1.5 text-[#b9a3ff] sm:flex-row sm:items-center">
+          <span className="shrink-0">Terminal</span>
           <input
             name="line"
             placeholder="help"
             autoComplete="off"
-            className="min-w-0 flex-1 rounded-lg border border-[#b9a3ff]/20 bg-[#151522] px-3 py-1.5 text-sm text-[#f5f5fa]"
+            className="w-full min-w-0 flex-1 rounded-lg border border-[#b9a3ff]/20 bg-[#151522] px-3 py-2 text-sm text-[#f5f5fa]"
           />
         </label>
         <button
           type="submit"
-          className="rounded-lg bg-[#8b5cf6] px-4 py-1.5 text-sm font-semibold text-white hover:bg-[#7c3aed]"
+          className="w-full shrink-0 rounded-lg bg-[#8b5cf6] px-4 py-2 text-sm font-semibold text-white hover:bg-[#7c3aed] sm:w-auto"
         >
           Jalankan
         </button>
