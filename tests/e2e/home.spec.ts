@@ -1,13 +1,15 @@
 import { test, expect } from '@playwright/test'
+import { projects } from '../../src/data/projects'
 test('static project remains available without scripts', async ({
   browser,
 }) => {
   const page = await browser.newPage({ javaScriptEnabled: false })
   await page.goto('/')
-  await expect(page.getByRole('link', { name: 'Kode sumber' })).toHaveAttribute(
-    'href',
-    'https://github.com/FajarDL/TimAI-API',
-  )
+  await expect(
+    page
+      .locator('article#timai-api')
+      .getByRole('link', { name: 'Kode sumber' }),
+  ).toHaveAttribute('href', 'https://github.com/FajarDL/TimAI-API')
   await page.close()
 })
 test('search and local command on mobile', async ({ page }) => {
@@ -28,7 +30,9 @@ test('search and local command on mobile', async ({ page }) => {
     .getByRole('textbox', { name: 'Terminal', exact: true })
     .fill('projects')
   await page.getByRole('button', { name: 'Jalankan' }).click()
-  await expect(page.locator('output')).toHaveText('TimAI API')
+  await expect(page.locator('output')).toHaveText(
+    projects.map((p) => p.title).join(', '),
+  )
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(390)

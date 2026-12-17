@@ -2,7 +2,9 @@
 import '../styles/global.css'
 interface Props {
   title: string
+  description: string
 }
+const canonical = new URL(Astro.url.pathname, Astro.site)
 ---
 
 <!doctype html>
@@ -11,6 +13,11 @@ interface Props {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{Astro.props.title}</title>
+    <meta name="description" content={Astro.props.description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={Astro.props.title} />
+    <meta property="og:description" content={Astro.props.description} />
+    <meta property="og:url" content={canonical} />
   </head>
   <body>
     <slot />
