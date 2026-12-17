@@ -309,41 +309,59 @@ export function ActivityPanel({ activity }: { activity: Activity }) {
             </span>
           </div>
           <div
-            className="grid max-w-full grid-flow-col grid-rows-7 gap-1 overflow-x-auto pb-1"
+            className="flex max-w-full gap-1 overflow-x-auto pb-1"
             role="grid"
             aria-label="Heatmap kontribusi 12 bulan"
           >
-            {activity.calendar.map((day, idx) => (
-              <span
-                key={day.date}
-                ref={(el) => {
-                  cellRefs.current[idx] = el
-                }}
-                role="gridcell"
-                tabIndex={idx === activeIdx ? 0 : -1}
-                title={`${day.date}: ${day.count} kontribusi`}
-                aria-label={`${day.date}: ${day.count} kontribusi`}
-                onFocus={() => setActiveIdx(idx)}
-                onMouseEnter={() => setActiveIdx(idx)}
-                onClick={() => setActiveIdx(idx)}
-                onKeyDown={(e) => {
-                  if (e.key === 'ArrowRight') {
-                    e.preventDefault()
-                    moveFocus(idx + 7)
-                  } else if (e.key === 'ArrowLeft') {
-                    e.preventDefault()
-                    moveFocus(idx - 7)
-                  } else if (e.key === 'ArrowDown') {
-                    e.preventDefault()
-                    moveFocus(idx + 1)
-                  } else if (e.key === 'ArrowUp') {
-                    e.preventDefault()
-                    moveFocus(idx - 1)
-                  }
-                }}
-                className={`h-3 w-3 rounded-[3px] border ${heatLevel(day.count)}`}
-              />
-            ))}
+            {Array.from(
+              { length: Math.ceil(activity.calendar.length / 7) },
+              (_, weekIdx) => {
+                const start = weekIdx * 7
+                const week = activity.calendar.slice(start, start + 7)
+                return (
+                  <div
+                    key={week[0]?.date ?? weekIdx}
+                    role="row"
+                    className="flex flex-col gap-1"
+                  >
+                    {week.map((day, dayOffset) => {
+                      const idx = start + dayOffset
+                      return (
+                        <span
+                          key={day.date}
+                          ref={(el) => {
+                            cellRefs.current[idx] = el
+                          }}
+                          role="gridcell"
+                          tabIndex={idx === activeIdx ? 0 : -1}
+                          title={`${day.date}: ${day.count} kontribusi`}
+                          aria-label={`${day.date}: ${day.count} kontribusi`}
+                          onFocus={() => setActiveIdx(idx)}
+                          onMouseEnter={() => setActiveIdx(idx)}
+                          onClick={() => setActiveIdx(idx)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'ArrowRight') {
+                              e.preventDefault()
+                              moveFocus(idx + 7)
+                            } else if (e.key === 'ArrowLeft') {
+                              e.preventDefault()
+                              moveFocus(idx - 7)
+                            } else if (e.key === 'ArrowDown') {
+                              e.preventDefault()
+                              moveFocus(idx + 1)
+                            } else if (e.key === 'ArrowUp') {
+                              e.preventDefault()
+                              moveFocus(idx - 1)
+                            }
+                          }}
+                          className={`h-3 w-3 rounded-[3px] border ${heatLevel(day.count)}`}
+                        />
+                      )
+                    })}
+                  </div>
+                )
+              },
+            )}
           </div>
           {activeDay && (
             <p className="font-mono text-[11px] text-[#b9a3ff]" role="status">
