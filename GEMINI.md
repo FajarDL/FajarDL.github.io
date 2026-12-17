@@ -11,3 +11,7 @@ Baca AGENTS.md di repo, spesifikasi 2.0, MULTI_AGENT.md dan dokumen di docs/kola
 - Miliki komponen visual, gaya, gerak, 3D, aset dan tes visual. Usulkan dependensi baru pada ChatGPT. Jangan menyunting konfigurasi global, workflow, halaman Astro milik integrator atau lockfile.
 - Setiap tugas visual mengirim bukti tampilan seluler dan desktop, cara uji keyboard dan versi ringan. Jika browser tidak tersedia, berikan pratinjau yang dapat dijalankan dan tandai verifikasi yang tertunda.
 - Berikan status dengan format HANDOFF.md. Tunggu tugas berikutnya setelah menyelesaikan ruang lingkup. Jangan mengaktifkan layanan atau menerbitkan dari branch visual.
+
+## Arah visual bersama
+
+Sebelum tugas UI, desain ulang, atau review tampilan, buka [.agents/skills/fajardl-design/SKILL.md](.agents/skills/fajardl-design/SKILL.md) di checkout ini. Terapkan pada halaman yang disentuh. Untuk G04/G05, bandingkan dengan [catatan pratinjau G04](.agents/skills/fajardl-design/references/g04.md). Tunjukkan komposisi tanpa efek terlebih dahulu. Pertahankan kepemilikan berkas dan cakupan penugasan.
