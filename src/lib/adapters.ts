@@ -1,3 +1,4 @@
+import { interactions } from './interactions'
 import type { Activity, Catalog, Project } from '../contracts'
 
 export function results({
@@ -41,14 +42,14 @@ export function activitySummary(data: Activity): string {
   }
 }
 
-// Adapter sementara. Perintah lainnya ditambahkan pada C04.
+// Compatibility for the original text-only form until G04 consumes Reply.
 export function command(input: string, projects: Project[]) {
-  switch (input.trim().toLowerCase()) {
-    case 'help':
-      return 'Perintah tersedia: help, projects'
-    case 'projects':
-      return projects.map((p) => p.title).join(', ') || 'Belum ada proyek.'
-    default:
-      return 'Perintah tidak dikenal. Ketik help.'
-  }
+  const reply = interactions.run(input, projects)
+  if (
+    reply.action === 'navigate' &&
+    reply.href &&
+    typeof window !== 'undefined'
+  )
+    window.location.assign(reply.href)
+  return reply.text
 }
