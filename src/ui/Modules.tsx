@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import type {
   Activity,
   Catalog,
@@ -6,27 +6,8 @@ import type {
   Preferences,
   TerminalProps,
 } from '../contracts'
-import { activitySummary, command, results } from '../lib/adapters'
-
-const FOCUS_STORAGE_KEY = 'fajardl:last-project-slug'
-
-function saveLastProjectSlug(slug: string) {
-  try {
-    sessionStorage.setItem(FOCUS_STORAGE_KEY, slug)
-  } catch {
-    // Abaikan jika sessionStorage diblokir
-  }
-}
-
-function consumeLastProjectSlug(): string | null {
-  try {
-    const slug = sessionStorage.getItem(FOCUS_STORAGE_KEY)
-    if (slug) sessionStorage.removeItem(FOCUS_STORAGE_KEY)
-    return slug
-  } catch {
-    return null
-  }
-}
+import { activitySummary, command } from '../lib/adapters'
+import { useCatalog } from '../lib/catalog'
 
 function formatWib(iso: string): string {
   try {
@@ -60,10 +41,9 @@ export function ProjectDetail({ project }: DetailProps) {
           <h3 className="text-xl font-bold text-[#f5f5fa]">
             <a
               href={`/projects/${project.slug}/`}
-              onClick={() => saveLastProjectSlug(project.slug)}
               className="text-[#f5f5fa] no-underline hover:text-[#b9a3ff]"
             >
-              {project.title} →
+              {project.title} <span aria-hidden="true">→</span>
             </a>
           </h3>
           {project.featured && (
@@ -90,7 +70,6 @@ export function ProjectDetail({ project }: DetailProps) {
       <div className="flex flex-wrap items-center gap-3 pt-2 text-sm">
         <a
           href={`/projects/${project.slug}/`}
-          onClick={() => saveLastProjectSlug(project.slug)}
           className="inline-flex items-center rounded-xl bg-[#8b5cf6] px-3.5 py-1.5 font-semibold text-white no-underline hover:bg-[#7c3aed]"
         >
           Studi kasus
@@ -119,13 +98,7 @@ export function ProjectDetail({ project }: DetailProps) {
 }
 
 export function ProjectCatalog({ catalog }: { catalog: Catalog }) {
-  const [query, setQuery] = useState(catalog.query)
-  const [activeCategories, setActiveCategories] = useState<string[]>(
-    catalog.activeCategories,
-  )
-  const [activeTechnologies, setActiveTechnologies] = useState<string[]>(
-    catalog.activeTechnologies,
-  )
+  const { catalog: state, found, update, reset } = useCatalog(catalog)
 
   const categories = useMemo(
     () => Array.from(new Set(catalog.projects.flatMap((p) => p.categories))),
@@ -136,33 +109,13 @@ export function ProjectCatalog({ catalog }: { catalog: Catalog }) {
     [catalog.projects],
   )
 
-  const found = results({
-    ...catalog,
-    query,
-    activeCategories,
-    activeTechnologies,
-  })
-
-  useEffect(() => {
-    const slug = consumeLastProjectSlug()
-    if (!slug) return
-    const target = document.querySelector<HTMLElement>(`#${slug} h3 a`)
-    target?.focus()
-  }, [])
-
   const toggleItem = (list: string[], value: string) =>
     list.includes(value) ? list.filter((v) => v !== value) : [...list, value]
 
   const hasFilter =
-    query.trim().length > 0 ||
-    activeCategories.length > 0 ||
-    activeTechnologies.length > 0
-
-  const resetFilters = () => {
-    setQuery('')
-    setActiveCategories([])
-    setActiveTechnologies([])
-  }
+    state.query.trim().length > 0 ||
+    state.activeCategories.length > 0 ||
+    state.activeTechnologies.length > 0
 
   return (
     <section className="space-y-4">
@@ -172,8 +125,8 @@ export function ProjectCatalog({ catalog }: { catalog: Catalog }) {
           <span>Cari proyek</span>
           <input
             type="search"
-            value={query}
-            onChange={(e) => setQuery(e.currentTarget.value)}
+            value={state.query}
+            onChange={(e) => update({ query: e.currentTarget.value })}
             placeholder="Cari judul atau teknologi..."
             className="w-full rounded-xl border border-[#b9a3ff]/20 bg-[#0d0d16] px-3 py-2 text-sm text-[#f5f5fa] placeholder-[#a6a4bc]/60 sm:w-64"
           />
@@ -188,14 +141,19 @@ export function ProjectCatalog({ catalog }: { catalog: Catalog }) {
                 Kategori:
               </span>
               {categories.map((cat) => {
-                const pressed = activeCategories.includes(cat)
+                const pressed = state.activeCategories.includes(cat)
                 return (
                   <button
                     key={cat}
                     type="button"
                     aria-pressed={pressed}
                     onClick={() =>
-                      setActiveCategories((prev) => toggleItem(prev, cat))
+                      update({
+                        activeCategories: toggleItem(
+                          state.activeCategories,
+                          cat,
+                        ),
+                      })
                     }
                     className={`rounded-full border px-2.5 py-1 font-mono text-xs transition ${
                       pressed
@@ -216,14 +174,19 @@ export function ProjectCatalog({ catalog }: { catalog: Catalog }) {
                 Teknologi:
               </span>
               {technologies.map((tech) => {
-                const pressed = activeTechnologies.includes(tech)
+                const pressed = state.activeTechnologies.includes(tech)
                 return (
                   <button
                     key={tech}
                     type="button"
                     aria-pressed={pressed}
                     onClick={() =>
-                      setActiveTechnologies((prev) => toggleItem(prev, tech))
+                      update({
+                        activeTechnologies: toggleItem(
+                          state.activeTechnologies,
+                          tech,
+                        ),
+                      })
                     }
                     className={`rounded-full border px-2.5 py-1 font-mono text-xs transition ${
                       pressed
@@ -238,11 +201,11 @@ export function ProjectCatalog({ catalog }: { catalog: Catalog }) {
             </div>
           )}
 
-          {hasFilter && (
+          {hasFilter && found.length > 0 && (
             <div className="pt-1">
               <button
                 type="button"
-                onClick={resetFilters}
+                onClick={reset}
                 className="rounded-lg border border-[#b9a3ff]/20 bg-[#151522] px-3 py-1 font-mono text-xs text-[#b9a3ff] hover:border-[#8b5cf6]"
               >
                 Hapus filter
@@ -267,7 +230,7 @@ export function ProjectCatalog({ catalog }: { catalog: Catalog }) {
           {hasFilter && (
             <button
               type="button"
-              onClick={resetFilters}
+              onClick={reset}
               className="rounded-lg border border-[#8b5cf6]/40 bg-[#151522] px-3 py-1 font-mono text-xs text-[#b9a3ff]"
             >
               Hapus filter
@@ -280,6 +243,9 @@ export function ProjectCatalog({ catalog }: { catalog: Catalog }) {
 }
 
 export function ActivityPanel({ activity }: { activity: Activity }) {
+  const [activeIdx, setActiveIdx] = useState(0)
+  const cellRefs = useRef<(HTMLSpanElement | null)[]>([])
+
   if (activity.status !== 'ready' && activity.status !== 'stale') {
     return (
       <div className="rounded-xl border border-[#b9a3ff]/15 bg-[#0d0d16]/75 px-4 py-3 font-mono text-xs text-[#a6a4bc]">
@@ -289,6 +255,13 @@ export function ActivityPanel({ activity }: { activity: Activity }) {
   }
 
   const totalBytes = activity.languages.reduce((sum, l) => sum + l.bytes, 0)
+  const activeDay = activity.calendar[activeIdx]
+
+  const moveFocus = (nextIdx: number) => {
+    const clamped = Math.max(0, Math.min(activity.calendar.length - 1, nextIdx))
+    setActiveIdx(clamped)
+    cellRefs.current[clamped]?.focus()
+  }
 
   return (
     <div className="space-y-4 rounded-xl border border-[#b9a3ff]/15 bg-[#0d0d16]/75 p-4">
@@ -316,30 +289,67 @@ export function ActivityPanel({ activity }: { activity: Activity }) {
         <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[#a6a4bc]">
             <span>Kalender kontribusi 12 bulan</span>
-            <span className="inline-flex items-center gap-1.5">
-              <span>Sedikit</span>
-              <span className="h-2.5 w-2.5 rounded-sm border border-[#b9a3ff]/10 bg-white/5" />
-              <span className="h-2.5 w-2.5 rounded-sm border border-[#8b5cf6]/40 bg-[#8b5cf6]/30" />
-              <span className="h-2.5 w-2.5 rounded-sm border border-[#8b5cf6]/70 bg-[#8b5cf6]/60" />
-              <span className="h-2.5 w-2.5 rounded-sm border border-[#22d3ee] bg-[#22d3ee]/75" />
-              <span>Banyak</span>
+            <span className="inline-flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1">
+                <span className="h-2.5 w-2.5 rounded-sm border border-[#b9a3ff]/10 bg-white/5" />
+                <span>0</span>
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="h-2.5 w-2.5 rounded-sm border border-[#8b5cf6]/40 bg-[#8b5cf6]/30" />
+                <span>1–2</span>
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="h-2.5 w-2.5 rounded-sm border border-[#8b5cf6]/70 bg-[#8b5cf6]/60" />
+                <span>3–5</span>
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="h-2.5 w-2.5 rounded-sm border border-[#22d3ee] bg-[#22d3ee]/75" />
+                <span>6+ kontribusi</span>
+              </span>
             </span>
           </div>
           <div
             className="grid max-w-full grid-flow-col grid-rows-7 gap-1 overflow-x-auto pb-1"
-            role="region"
+            role="grid"
             aria-label="Heatmap kontribusi 12 bulan"
           >
-            {activity.calendar.map((day) => (
+            {activity.calendar.map((day, idx) => (
               <span
                 key={day.date}
-                tabIndex={0}
+                ref={(el) => {
+                  cellRefs.current[idx] = el
+                }}
+                role="gridcell"
+                tabIndex={idx === activeIdx ? 0 : -1}
                 title={`${day.date}: ${day.count} kontribusi`}
                 aria-label={`${day.date}: ${day.count} kontribusi`}
+                onFocus={() => setActiveIdx(idx)}
+                onMouseEnter={() => setActiveIdx(idx)}
+                onClick={() => setActiveIdx(idx)}
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowRight') {
+                    e.preventDefault()
+                    moveFocus(idx + 7)
+                  } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault()
+                    moveFocus(idx - 7)
+                  } else if (e.key === 'ArrowDown') {
+                    e.preventDefault()
+                    moveFocus(idx + 1)
+                  } else if (e.key === 'ArrowUp') {
+                    e.preventDefault()
+                    moveFocus(idx - 1)
+                  }
+                }}
                 className={`h-3 w-3 rounded-[3px] border ${heatLevel(day.count)}`}
               />
             ))}
           </div>
+          {activeDay && (
+            <p className="font-mono text-[11px] text-[#b9a3ff]" role="status">
+              Terpilih: {activeDay.date} · {activeDay.count} kontribusi
+            </p>
+          )}
         </div>
       ) : (
         <p className="font-mono text-xs text-[#a6a4bc]">
