@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type {
   Activity,
   Catalog,
@@ -6,8 +6,9 @@ import type {
   Preferences,
   TerminalProps,
 } from '../contracts'
-import { activitySummary, command } from '../lib/adapters'
+import { activitySummary } from '../lib/adapters'
 import { useCatalog } from '../lib/catalog'
+import { badges, interactions } from '../lib/interactions'
 
 function formatWib(iso: string): string {
   try {
@@ -426,56 +427,393 @@ export function ActivityPanel({ activity }: { activity: Activity }) {
   )
 }
 
-export function Terminal({ projects }: TerminalProps) {
-  const [reply, setReply] = useState('')
+export function StaticCoreButton() {
+  const [pulseCount, setPulseCount] = useState(0)
+
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault()
-        setReply(
-          command(String(new FormData(e.currentTarget).get('line')), projects),
-        )
+    <button
+      type="button"
+      onClick={() => {
+        setPulseCount((c) => c + 1)
+        interactions.track('core:activate', null)
       }}
-      className="space-y-3 rounded-[18px] border border-[#b9a3ff]/15 bg-[#0d0d16] p-4 font-mono text-sm"
+      className="group relative flex w-full flex-col items-center justify-center rounded-[18px] border border-[#b9a3ff]/15 bg-[#0d0d16]/75 p-4 text-center transition hover:border-[#8b5cf6]/50"
+      aria-label="Aktifkan inti sistem statis"
     >
-      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-        <label className="flex min-w-0 flex-1 flex-col gap-1.5 text-[#b9a3ff] sm:flex-row sm:items-center">
-          <span className="shrink-0">Terminal</span>
-          <input
-            name="line"
-            placeholder="help"
-            autoComplete="off"
-            className="w-full min-w-0 flex-1 rounded-lg border border-[#b9a3ff]/20 bg-[#151522] px-3 py-2 text-sm text-[#f5f5fa]"
-          />
-        </label>
-        <button
-          type="submit"
-          className="w-full shrink-0 rounded-lg bg-[#8b5cf6] px-4 py-2 text-sm font-semibold text-white hover:bg-[#7c3aed] sm:w-auto"
+      <svg
+        className={`core-svg-animated h-44 w-44 max-w-full transition-transform duration-300 ${
+          pulseCount > 0 ? 'scale-105' : ''
+        }`}
+        viewBox="0 0 200 200"
+        fill="none"
+        aria-hidden="true"
+      >
+        <circle
+          cx="100"
+          cy="100"
+          r="78"
+          stroke="rgba(185,163,255,0.24)"
+          strokeDasharray="4 6"
+        />
+        <polygon
+          points="100,26 164,63 164,137 100,174 36,137 36,63"
+          stroke="#8B5CF6"
+          strokeWidth="1.6"
+          fill="rgba(139,92,246,0.08)"
+        />
+        <polygon
+          points="100,48 144,74 144,126 100,152 56,126 56,74"
+          stroke="#22D3EE"
+          strokeWidth="1.2"
+          fill="rgba(34,211,238,0.06)"
+        />
+        <circle
+          cx="100"
+          cy="100"
+          r="18"
+          fill="#B9A3FF"
+          fillOpacity="0.28"
+          stroke="#F5F5FA"
+          strokeWidth="1.2"
+        />
+      </svg>
+      <span className="mt-2 font-mono text-[11px] text-[#b9a3ff]">
+        {pulseCount > 0
+          ? `Inti diaktifkan (${pulseCount}×)`
+          : 'Ketuk atau tekan Enter untuk mengaktifkan inti'}
+      </span>
+    </button>
+  )
+}
+
+export function AchievementsPanel() {
+  const [earned, setEarned] = useState<string[]>([])
+  const [notice, setNotice] = useState<string | null>(null)
+  const badgeEntries = Object.entries(badges) as [keyof typeof badges, string][]
+
+  useEffect(() => {
+    const sync = () => {
+      const snap = interactions.snapshot()
+      setEarned(snap.earned)
+      const notices = interactions.takeNotices()
+      if (notices.length > 0) {
+        const lastId = notices[notices.length - 1] as keyof typeof badges
+        const lastTitle = badges[lastId]
+        if (lastTitle) setNotice(`Lencana terbuka: ${lastTitle}`)
+      }
+    }
+    sync()
+    return interactions.subscribe(sync)
+  }, [])
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-xl font-bold text-[#f5f5fa]">
+          Pencapaian Pengunjung
+        </h2>
+        <span className="font-mono text-xs text-[#b9a3ff]">
+          {earned.length} / {badgeEntries.length} terbuka
+        </span>
+      </div>
+      {notice && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-center justify-between gap-2 rounded-xl border border-[#fbbf24]/40 bg-[#211e35] px-3.5 py-2 font-mono text-xs text-[#fbbf24]"
         >
-          Jalankan
+          <span>{notice}</span>
+          <button
+            type="button"
+            onClick={() => setNotice(null)}
+            className="text-[#a6a4bc] hover:text-[#f5f5fa]"
+            aria-label="Tutup pemberitahuan lencana"
+          >
+            ✕
+          </button>
+        </div>
+      )}
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+        {badgeEntries.map(([id, title]) => {
+          const unlocked = earned.includes(id)
+          return (
+            <div
+              key={id}
+              className={`rounded-xl border p-3 transition ${
+                unlocked
+                  ? 'border-[#fbbf24]/45 bg-[#211e35]'
+                  : 'border-[#b9a3ff]/10 bg-[#0d0d16]/60 opacity-80'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-xs font-semibold text-[#f5f5fa]">
+                  {title}
+                </span>
+                <span
+                  className={`rounded-full px-2 py-0.5 font-mono text-[10px] ${
+                    unlocked
+                      ? 'bg-[#fbbf24]/15 text-[#fbbf24]'
+                      : 'bg-white/5 text-[#a6a4bc]'
+                  }`}
+                >
+                  {unlocked ? 'Terbuka' : 'Terkunci'}
+                </span>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+export function Terminal({ projects }: TerminalProps) {
+  const [open, setOpen] = useState(false)
+  const [reply, setReply] = useState<{
+    text: string
+    href?: string
+    action?: string
+  }>({ text: '' })
+  const [history, setHistory] = useState<
+    { cmd: string; text: string; href?: string }[]
+  >([])
+  const triggerRef = useRef<HTMLButtonElement | null>(null)
+  const inputRef = useRef<HTMLInputElement | null>(null)
+
+  useEffect(() => {
+    if (open) {
+      interactions.track('terminal:open', null)
+      inputRef.current?.focus()
+    }
+  }, [open])
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null
+      const typing =
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+
+      if (e.altKey && e.shiftKey && e.key.toLowerCase() === 't' && !typing) {
+        e.preventDefault()
+        if (open) {
+          setOpen(false)
+          triggerRef.current?.focus()
+        } else {
+          setOpen(true)
+        }
+      } else if (e.key === 'Escape' && open) {
+        e.preventDefault()
+        setOpen(false)
+        triggerRef.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [open])
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <button
+          ref={triggerRef}
+          type="button"
+          onClick={() => setOpen((prev) => !prev)}
+          aria-expanded={open}
+          aria-label="Buka terminal"
+          className="inline-flex items-center gap-2 rounded-xl border border-[#b9a3ff]/20 bg-[#0d0d16] px-3.5 py-2 font-mono text-xs text-[#f5f5fa] hover:border-[#8b5cf6]"
+        >
+          <span aria-hidden="true">&gt;_</span>
+          <span>Buka terminal</span>
+          <span className="hidden rounded bg-white/5 px-1.5 py-0.5 text-[10px] text-[#a6a4bc] sm:inline">
+            Alt+Shift+T
+          </span>
         </button>
       </div>
-      <output className="block min-h-[1.25rem] text-xs text-[#22d3ee]">
-        {reply}
-      </output>
-    </form>
+
+      {open && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            const line = String(new FormData(e.currentTarget).get('line') ?? '')
+            const res = interactions.run(line, projects)
+            if (res.action === 'clear') {
+              setHistory([])
+              setReply({ text: '' })
+              e.currentTarget.reset()
+              return
+            }
+            if (res.action === 'exit') {
+              setOpen(false)
+              triggerRef.current?.focus()
+              return
+            }
+            if (res.action === 'navigate' && res.href) {
+              window.location.assign(res.href)
+              return
+            }
+            setReply({ text: res.text, href: res.href, action: res.action })
+            if (line.trim()) {
+              setHistory((prev) => [
+                ...prev.slice(-4),
+                { cmd: line, text: res.text, href: res.href },
+              ])
+            }
+            e.currentTarget.reset()
+          }}
+          className="min-w-0 space-y-3 rounded-[18px] border border-[#b9a3ff]/15 bg-[#0d0d16] p-4 font-mono text-sm"
+        >
+          {history.length > 0 && (
+            <div className="min-w-0 space-y-1 border-b border-[#b9a3ff]/10 pb-2 text-xs text-[#a6a4bc] [overflow-wrap:anywhere]">
+              {history.map((item, idx) => (
+                <div key={idx} className="min-w-0">
+                  <span className="text-[#b9a3ff]">&gt; {item.cmd}</span>
+                  <div className="pl-3 text-[#f5f5fa]/85">{item.text}</div>
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="flex min-w-0 flex-col gap-2.5 sm:flex-row sm:items-center">
+            <label className="flex min-w-0 flex-1 flex-col gap-1.5 text-[#b9a3ff] sm:flex-row sm:items-center">
+              <span className="shrink-0">Terminal</span>
+              <input
+                ref={inputRef}
+                name="line"
+                placeholder="help"
+                autoComplete="off"
+                className="w-full min-w-0 flex-1 rounded-lg border border-[#b9a3ff]/20 bg-[#151522] px-3 py-2 text-sm text-[#f5f5fa]"
+              />
+            </label>
+            <button
+              type="submit"
+              className="w-full shrink-0 rounded-lg bg-[#8b5cf6] px-4 py-2 text-sm font-semibold text-white hover:bg-[#7c3aed] sm:w-auto"
+            >
+              Jalankan
+            </button>
+          </div>
+          <output className="block min-h-[1.25rem] min-w-0 text-xs text-[#22d3ee] [overflow-wrap:anywhere]">
+            {reply.action === 'link' && reply.href ? (
+              <a
+                href={reply.href}
+                target="_blank"
+                rel="noreferrer"
+                className="text-[#22d3ee] underline"
+              >
+                {reply.text}
+              </a>
+            ) : (
+              reply.text
+            )}
+          </output>
+        </form>
+      )}
+    </div>
   )
 }
 
 export function GraphicsControl({ preferences }: { preferences: Preferences }) {
+  const [quality, setQuality] = useState(preferences.qualityRequested)
+  const [reduced, setReduced] = useState(false)
+
+  useEffect(() => {
+    const sync = () => setQuality(interactions.snapshot().quality)
+    sync()
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    setReduced(mq.matches)
+    const onChange = (e: MediaQueryListEvent) => setReduced(e.matches)
+    mq.addEventListener?.('change', onChange)
+    const unsub = interactions.subscribe(sync)
+    return () => {
+      mq.removeEventListener?.('change', onChange)
+      unsub()
+    }
+  }, [])
+
+  const effective =
+    reduced || quality === 'low' ? 'low' : quality === 'auto' ? 'high' : quality
+
   return (
-    <label className="flex items-center justify-between gap-3 rounded-xl border border-[#b9a3ff]/15 bg-[#0d0d16]/75 px-3.5 py-2.5 text-xs text-[#a6a4bc]">
-      <span>Kualitas grafis</span>
-      <select
-        disabled
-        defaultValue={preferences.qualityRequested}
-        className="rounded-lg border border-[#b9a3ff]/20 bg-[#151522] px-2.5 py-1 font-mono text-xs text-[#f5f5fa]"
+    <div className="space-y-2 rounded-xl border border-[#b9a3ff]/15 bg-[#0d0d16]/75 px-3.5 py-2.5 text-xs text-[#a6a4bc]">
+      <div className="flex items-center justify-between gap-2">
+        <span>Kualitas grafis</span>
+        <span className="font-mono text-[#b9a3ff]">
+          Efektif: {effective}
+          {reduced ? ' (Minim Gerak)' : ''}
+        </span>
+      </div>
+      <div
+        className="grid grid-cols-2 gap-1.5 sm:grid-cols-4"
+        role="group"
+        aria-label="Kualitas grafis"
       >
-        <option value="auto">Otomatis</option>
-        <option value="high">Tinggi</option>
-        <option value="medium">Sedang</option>
-        <option value="low">Rendah</option>
-      </select>
-    </label>
+        {(
+          [
+            ['auto', 'Otomatis'],
+            ['high', 'Tinggi'],
+            ['medium', 'Sedang'],
+            ['low', 'Rendah'],
+          ] as const
+        ).map(([val, label]) => (
+          <button
+            key={val}
+            type="button"
+            aria-pressed={quality === val}
+            onClick={() => {
+              interactions.setQuality(val)
+              setQuality(val)
+            }}
+            className={`rounded-lg border px-2 py-1 font-mono text-[11px] transition ${
+              quality === val
+                ? 'border-[#8b5cf6] bg-[#8b5cf6]/25 text-[#f5f5fa]'
+                : 'border-[#b9a3ff]/15 bg-[#151522] text-[#a6a4bc]'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export function LightweightCursor() {
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null)
+  const [enabled, setEnabled] = useState(false)
+
+  useEffect(() => {
+    const check = () => {
+      const fine = window.matchMedia('(pointer: fine)').matches
+      const reduced = window.matchMedia(
+        '(prefers-reduced-motion: reduce)',
+      ).matches
+      const low = interactions.snapshot().quality === 'low'
+      setEnabled(fine && !reduced && !low)
+    }
+    check()
+    const unsub = interactions.subscribe(check)
+    return unsub
+  }, [])
+
+  useEffect(() => {
+    if (!enabled) {
+      setPos(null)
+      return
+    }
+    const onMove = (e: MouseEvent) => setPos({ x: e.clientX, y: e.clientY })
+    window.addEventListener('mousemove', onMove, { passive: true })
+    return () => window.removeEventListener('mousemove', onMove)
+  }, [enabled])
+
+  if (!enabled || !pos) return null
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed top-0 left-0 z-50 hidden h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#b9a3ff]/60 bg-[#8b5cf6]/15 md:block"
+      style={{ transform: `translate3d(${pos.x}px, ${pos.y}px, 0)` }}
+    />
   )
 }
