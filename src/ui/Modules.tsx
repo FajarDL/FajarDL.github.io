@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type {
   Activity,
   Catalog,
@@ -6,8 +6,10 @@ import type {
   Preferences,
   TerminalProps,
 } from '../contracts'
-import { activitySummary, command } from '../lib/adapters'
+import { activitySummary } from '../lib/adapters'
 import { useCatalog } from '../lib/catalog'
+import { badges, interactions } from '../lib/interactions'
+import { projectPath } from '../data/projects'
 
 function formatWib(iso: string): string {
   try {
@@ -24,9 +26,9 @@ function formatWib(iso: string): string {
 }
 
 function heatLevel(count: number): string {
-  if (count <= 0) return 'bg-white/5 border-[#b9a3ff]/10'
-  if (count <= 2) return 'bg-[#8b5cf6]/30 border-[#8b5cf6]/40'
-  if (count <= 5) return 'bg-[#8b5cf6]/60 border-[#8b5cf6]/70'
+  if (count <= 0) return 'bg-white/5 border-[#ffcb70]/10'
+  if (count <= 2) return 'bg-[#ffcb70]/30 border-[#ffcb70]/40'
+  if (count <= 5) return 'bg-[#ffcb70]/60 border-[#ffcb70]/70'
   return 'bg-[#22d3ee]/75 border-[#22d3ee]'
 }
 
@@ -34,32 +36,32 @@ export function ProjectDetail({ project }: DetailProps) {
   return (
     <article
       id={project.slug}
-      className="flex flex-col justify-between gap-4 rounded-[18px] border border-[#b9a3ff]/15 bg-[#211e35]/70 p-5 transition hover:border-[#8b5cf6]/50"
+      className="flex flex-col justify-between gap-4 rounded-[18px] border border-[#ffcb70]/15 bg-[#1b1e38]/70 p-5 transition hover:border-[#ffcb70]/50"
     >
       <div className="space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-xl font-bold text-[#f5f5fa]">
+          <h3 className="text-xl font-bold text-[#fff8e9]">
             <a
               href={`/projects/${project.slug}/`}
-              className="text-[#f5f5fa] no-underline hover:text-[#b9a3ff]"
+              className="text-[#fff8e9] no-underline hover:text-[#ffcb70]"
             >
               {project.title} <span aria-hidden="true">→</span>
             </a>
           </h3>
           {project.featured && (
-            <span className="rounded-full border border-[#fbbf24]/30 bg-[#fbbf24]/10 px-2.5 py-0.5 font-mono text-[11px] text-[#fbbf24]">
+            <span className="rounded-full border border-[#ffcb70]/30 bg-[#ffcb70]/10 px-2.5 py-0.5 font-mono text-[11px] text-[#ffcb70]">
               Sorotan
             </span>
           )}
         </div>
-        <p className="text-sm leading-relaxed text-[#a6a4bc]">
+        <p className="text-sm leading-relaxed text-[#c2c2d6]">
           {project.summary}
         </p>
         <div className="flex flex-wrap gap-1.5 pt-1">
           {project.technologies.map((tech) => (
             <span
               key={tech}
-              className="rounded-full border border-[#b9a3ff]/15 bg-white/5 px-2.5 py-0.5 font-mono text-xs text-[#f5f5fa]"
+              className="rounded-full border border-[#ffcb70]/15 bg-white/5 px-2.5 py-0.5 font-mono text-xs text-[#fff8e9]"
             >
               {tech}
             </span>
@@ -70,7 +72,7 @@ export function ProjectDetail({ project }: DetailProps) {
       <div className="flex flex-wrap items-center gap-3 pt-2 text-sm">
         <a
           href={`/projects/${project.slug}/`}
-          className="inline-flex items-center rounded-xl bg-[#8b5cf6] px-3.5 py-1.5 font-semibold text-white no-underline hover:bg-[#7c3aed]"
+          className="inline-flex items-center rounded-xl bg-[#ffcb70] px-3.5 py-1.5 font-semibold text-[#0c0d1c] no-underline hover:bg-[#ffd98e]"
         >
           Studi kasus
         </a>
@@ -78,7 +80,7 @@ export function ProjectDetail({ project }: DetailProps) {
           href={project.repoUrl}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center rounded-xl border border-[#8b5cf6]/40 bg-[#151522] px-3.5 py-1.5 font-medium text-[#b9a3ff] no-underline hover:bg-[#8b5cf6]/15"
+          className="inline-flex items-center rounded-xl border border-[#ffcb70]/40 bg-[#13152a] px-3.5 py-1.5 font-medium text-[#ffcb70] no-underline hover:bg-[#ffcb70]/15"
         >
           Kode sumber
         </a>
@@ -87,7 +89,7 @@ export function ProjectDetail({ project }: DetailProps) {
             href={project.demoUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center rounded-xl border border-[#22d3ee]/35 bg-[#151522] px-3.5 py-1.5 font-medium text-[#22d3ee] no-underline hover:bg-[#22d3ee]/10"
+            className="inline-flex items-center rounded-xl border border-[#22d3ee]/35 bg-[#13152a] px-3.5 py-1.5 font-medium text-[#22d3ee] no-underline hover:bg-[#22d3ee]/10"
           >
             Demo
           </a>
@@ -120,24 +122,24 @@ export function ProjectCatalog({ catalog }: { catalog: Catalog }) {
   return (
     <section className="space-y-4">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <h2 className="text-2xl font-bold text-[#f5f5fa]">Proyek</h2>
-        <label className="flex flex-col gap-1.5 text-xs font-medium text-[#a6a4bc] sm:flex-row sm:items-center">
+        <h2 className="text-2xl font-bold text-[#fff8e9]">Proyek</h2>
+        <label className="flex flex-col gap-1.5 text-xs font-medium text-[#c2c2d6] sm:flex-row sm:items-center">
           <span>Cari proyek</span>
           <input
             type="search"
             value={state.query}
             onChange={(e) => update({ query: e.currentTarget.value })}
             placeholder="Cari judul atau teknologi..."
-            className="w-full rounded-xl border border-[#b9a3ff]/20 bg-[#0d0d16] px-3 py-2 text-sm text-[#f5f5fa] placeholder-[#a6a4bc]/60 sm:w-64"
+            className="w-full rounded-xl border border-[#ffcb70]/20 bg-[#0c0d1c] px-3 py-2 text-sm text-[#fff8e9] placeholder-[#c2c2d6]/60 sm:w-64"
           />
         </label>
       </div>
 
       {(categories.length > 0 || technologies.length > 0) && (
-        <div className="space-y-2.5 rounded-xl border border-[#b9a3ff]/10 bg-[#0d0d16]/60 p-3.5">
+        <div className="space-y-2.5 rounded-xl border border-[#ffcb70]/10 bg-[#0c0d1c]/60 p-3.5">
           {categories.length > 0 && (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[11px] text-[#a6a4bc]">
+              <span className="font-mono text-[11px] text-[#c2c2d6]">
                 Kategori:
               </span>
               {categories.map((cat) => {
@@ -157,8 +159,8 @@ export function ProjectCatalog({ catalog }: { catalog: Catalog }) {
                     }
                     className={`rounded-full border px-2.5 py-1 font-mono text-xs transition ${
                       pressed
-                        ? 'border-[#8b5cf6] bg-[#8b5cf6]/25 text-[#f5f5fa]'
-                        : 'border-[#b9a3ff]/15 bg-white/5 text-[#a6a4bc] hover:border-[#8b5cf6]/40'
+                        ? 'border-[#ffcb70] bg-[#ffcb70]/25 text-[#fff8e9]'
+                        : 'border-[#ffcb70]/15 bg-white/5 text-[#c2c2d6] hover:border-[#ffcb70]/40'
                     }`}
                   >
                     {cat}
@@ -170,7 +172,7 @@ export function ProjectCatalog({ catalog }: { catalog: Catalog }) {
 
           {technologies.length > 0 && (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[11px] text-[#a6a4bc]">
+              <span className="font-mono text-[11px] text-[#c2c2d6]">
                 Teknologi:
               </span>
               {technologies.map((tech) => {
@@ -190,8 +192,8 @@ export function ProjectCatalog({ catalog }: { catalog: Catalog }) {
                     }
                     className={`rounded-full border px-2.5 py-1 font-mono text-xs transition ${
                       pressed
-                        ? 'border-[#22d3ee] bg-[#22d3ee]/15 text-[#f5f5fa]'
-                        : 'border-[#b9a3ff]/15 bg-white/5 text-[#a6a4bc] hover:border-[#22d3ee]/40'
+                        ? 'border-[#22d3ee] bg-[#22d3ee]/15 text-[#fff8e9]'
+                        : 'border-[#ffcb70]/15 bg-white/5 text-[#c2c2d6] hover:border-[#22d3ee]/40'
                     }`}
                   >
                     {tech}
@@ -206,7 +208,7 @@ export function ProjectCatalog({ catalog }: { catalog: Catalog }) {
               <button
                 type="button"
                 onClick={reset}
-                className="rounded-lg border border-[#b9a3ff]/20 bg-[#151522] px-3 py-1 font-mono text-xs text-[#b9a3ff] hover:border-[#8b5cf6]"
+                className="rounded-lg border border-[#ffcb70]/20 bg-[#13152a] px-3 py-1 font-mono text-xs text-[#ffcb70] hover:border-[#ffcb70]"
               >
                 Hapus filter
               </button>
@@ -224,14 +226,14 @@ export function ProjectCatalog({ catalog }: { catalog: Catalog }) {
       {!found.length && (
         <div
           role="status"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#b9a3ff]/15 bg-[#0d0d16]/70 px-4 py-3 text-sm text-[#a6a4bc]"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#ffcb70]/15 bg-[#0c0d1c]/70 px-4 py-3 text-sm text-[#c2c2d6]"
         >
           <span>Tidak ada proyek yang cocok.</span>
           {hasFilter && (
             <button
               type="button"
               onClick={reset}
-              className="rounded-lg border border-[#8b5cf6]/40 bg-[#151522] px-3 py-1 font-mono text-xs text-[#b9a3ff]"
+              className="rounded-lg border border-[#ffcb70]/40 bg-[#13152a] px-3 py-1 font-mono text-xs text-[#ffcb70]"
             >
               Hapus filter
             </button>
@@ -248,7 +250,7 @@ export function ActivityPanel({ activity }: { activity: Activity }) {
 
   if (activity.status !== 'ready' && activity.status !== 'stale') {
     return (
-      <div className="rounded-xl border border-[#b9a3ff]/15 bg-[#0d0d16]/75 px-4 py-3 font-mono text-xs text-[#a6a4bc]">
+      <div className="rounded-xl border border-[#ffcb70]/15 bg-[#0c0d1c]/75 px-4 py-3 font-mono text-xs text-[#c2c2d6]">
         {activitySummary(activity)}
       </div>
     )
@@ -264,22 +266,22 @@ export function ActivityPanel({ activity }: { activity: Activity }) {
   }
 
   return (
-    <div className="space-y-4 rounded-xl border border-[#b9a3ff]/15 bg-[#0d0d16]/75 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#b9a3ff]/10 pb-3">
+    <div className="space-y-4 rounded-xl border border-[#ffcb70]/15 bg-[#0c0d1c]/75 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ffcb70]/10 pb-3">
         <div>
-          <p className="font-mono text-xs text-[#b9a3ff]">
+          <p className="font-mono text-xs text-[#ffcb70]">
             Dasbor Aktivitas GitHub · Akun Publik
           </p>
-          <p className="font-mono text-[11px] text-[#a6a4bc]">
+          <p className="font-mono text-[11px] text-[#c2c2d6]">
             {activity.status === 'stale' ? 'Arsip · ' : 'Sinkronisasi · '}
             {formatWib(activity.fetchedAt)}
           </p>
         </div>
         <div className="flex flex-wrap gap-3 font-mono text-xs">
-          <span className="rounded-lg border border-[#b9a3ff]/15 bg-[#151522] px-3 py-1.5 text-[#f5f5fa]">
+          <span className="rounded-lg border border-[#ffcb70]/15 bg-[#13152a] px-3 py-1.5 text-[#fff8e9]">
             Repo publik: <strong>{activity.publicRepos}</strong>
           </span>
-          <span className="rounded-lg border border-[#fbbf24]/25 bg-[#151522] px-3 py-1.5 text-[#fbbf24]">
+          <span className="rounded-lg border border-[#ffcb70]/25 bg-[#13152a] px-3 py-1.5 text-[#ffcb70]">
             Bintang: <strong>{activity.stars}</strong>
           </span>
         </div>
@@ -287,19 +289,19 @@ export function ActivityPanel({ activity }: { activity: Activity }) {
 
       {activity.calendar.length > 0 ? (
         <div className="space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[#a6a4bc]">
+          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[#c2c2d6]">
             <span>Kalender kontribusi 12 bulan</span>
             <span className="inline-flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1">
-                <span className="h-2.5 w-2.5 rounded-sm border border-[#b9a3ff]/10 bg-white/5" />
+                <span className="h-2.5 w-2.5 rounded-sm border border-[#ffcb70]/10 bg-white/5" />
                 <span>0</span>
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="h-2.5 w-2.5 rounded-sm border border-[#8b5cf6]/40 bg-[#8b5cf6]/30" />
+                <span className="h-2.5 w-2.5 rounded-sm border border-[#ffcb70]/40 bg-[#ffcb70]/30" />
                 <span>1–2</span>
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="h-2.5 w-2.5 rounded-sm border border-[#8b5cf6]/70 bg-[#8b5cf6]/60" />
+                <span className="h-2.5 w-2.5 rounded-sm border border-[#ffcb70]/70 bg-[#ffcb70]/60" />
                 <span>3–5</span>
               </span>
               <span className="inline-flex items-center gap-1">
@@ -364,20 +366,20 @@ export function ActivityPanel({ activity }: { activity: Activity }) {
             )}
           </div>
           {activeDay && (
-            <p className="font-mono text-[11px] text-[#b9a3ff]" role="status">
+            <p className="font-mono text-[11px] text-[#ffcb70]" role="status">
               Terpilih: {activeDay.date} · {activeDay.count} kontribusi
             </p>
           )}
         </div>
       ) : (
-        <p className="font-mono text-xs text-[#a6a4bc]">
+        <p className="font-mono text-xs text-[#c2c2d6]">
           Grafik kontribusi 12 bulan belum tersedia.
         </p>
       )}
 
       {activity.languages.length > 0 && (
         <div className="space-y-2">
-          <p className="font-mono text-[11px] text-[#a6a4bc]">
+          <p className="font-mono text-[11px] text-[#c2c2d6]">
             Distribusi bahasa (byte kode)
           </p>
           <div className="flex flex-wrap gap-2">
@@ -387,7 +389,7 @@ export function ActivityPanel({ activity }: { activity: Activity }) {
               return (
                 <span
                   key={lang.name}
-                  className="rounded-lg border border-[#b9a3ff]/15 bg-[#151522] px-2.5 py-1 font-mono text-xs text-[#f5f5fa]"
+                  className="rounded-lg border border-[#ffcb70]/15 bg-[#13152a] px-2.5 py-1 font-mono text-xs text-[#fff8e9]"
                 >
                   {lang.name} · {pct}%
                 </span>
@@ -399,7 +401,7 @@ export function ActivityPanel({ activity }: { activity: Activity }) {
 
       {activity.recent.length > 0 && (
         <div className="space-y-1.5">
-          <p className="font-mono text-[11px] text-[#a6a4bc]">
+          <p className="font-mono text-[11px] text-[#c2c2d6]">
             Repositori dengan push terkini
           </p>
           <ul className="space-y-1 font-mono text-xs">
@@ -412,11 +414,11 @@ export function ActivityPanel({ activity }: { activity: Activity }) {
                   href={repo.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-[#b9a3ff]"
+                  className="text-[#ffcb70]"
                 >
                   {repo.title}
                 </a>
-                <span className="text-[#a6a4bc]">{formatWib(repo.date)}</span>
+                <span className="text-[#c2c2d6]">{formatWib(repo.date)}</span>
               </li>
             ))}
           </ul>
@@ -426,56 +428,470 @@ export function ActivityPanel({ activity }: { activity: Activity }) {
   )
 }
 
-export function Terminal({ projects }: TerminalProps) {
-  const [reply, setReply] = useState('')
+export function StaticCoreButton() {
+  const [pulseCount, setPulseCount] = useState(0)
+
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault()
-        setReply(
-          command(String(new FormData(e.currentTarget).get('line')), projects),
-        )
+    <button
+      type="button"
+      onClick={() => {
+        setPulseCount((c) => c + 1)
+        interactions.track('core:activate', null)
       }}
-      className="space-y-3 rounded-[18px] border border-[#b9a3ff]/15 bg-[#0d0d16] p-4 font-mono text-sm"
+      className="group relative flex w-full flex-col items-center justify-center rounded-[18px] border border-[#ffcb70]/15 bg-[#0c0d1c]/75 p-4 text-center transition hover:border-[#ffcb70]/50"
+      aria-label="Aktifkan inti sistem statis"
     >
-      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-        <label className="flex min-w-0 flex-1 flex-col gap-1.5 text-[#b9a3ff] sm:flex-row sm:items-center">
-          <span className="shrink-0">Terminal</span>
-          <input
-            name="line"
-            placeholder="help"
-            autoComplete="off"
-            className="w-full min-w-0 flex-1 rounded-lg border border-[#b9a3ff]/20 bg-[#151522] px-3 py-2 text-sm text-[#f5f5fa]"
-          />
-        </label>
-        <button
-          type="submit"
-          className="w-full shrink-0 rounded-lg bg-[#8b5cf6] px-4 py-2 text-sm font-semibold text-white hover:bg-[#7c3aed] sm:w-auto"
+      <svg
+        className={`core-svg-animated h-44 w-44 max-w-full transition-transform duration-300 ${
+          pulseCount > 0 ? 'scale-105' : ''
+        }`}
+        viewBox="0 0 200 200"
+        fill="none"
+        aria-hidden="true"
+      >
+        <circle
+          cx="100"
+          cy="100"
+          r="78"
+          stroke="rgba(185,163,255,0.24)"
+          strokeDasharray="4 6"
+        />
+        <polygon
+          points="100,26 164,63 164,137 100,174 36,137 36,63"
+          stroke="#8B5CF6"
+          strokeWidth="1.6"
+          fill="rgba(139,92,246,0.08)"
+        />
+        <polygon
+          points="100,48 144,74 144,126 100,152 56,126 56,74"
+          stroke="#22D3EE"
+          strokeWidth="1.2"
+          fill="rgba(34,211,238,0.06)"
+        />
+        <circle
+          cx="100"
+          cy="100"
+          r="18"
+          fill="#B9A3FF"
+          fillOpacity="0.28"
+          stroke="#F5F5FA"
+          strokeWidth="1.2"
+        />
+      </svg>
+      <span className="mt-2 font-mono text-[11px] text-[#ffcb70]">
+        {pulseCount > 0
+          ? `Inti diaktifkan (${pulseCount}×)`
+          : 'Ketuk atau tekan Enter untuk mengaktifkan inti'}
+      </span>
+    </button>
+  )
+}
+
+export function AchievementsPanel() {
+  const [earned, setEarned] = useState<string[]>([])
+  const [notice, setNotice] = useState<string | null>(null)
+  const badgeEntries = Object.entries(badges) as [keyof typeof badges, string][]
+
+  useEffect(() => {
+    const sync = () => {
+      const snap = interactions.snapshot()
+      setEarned(snap.earned)
+      const notices = interactions.takeNotices()
+      if (notices.length > 0) {
+        const lastId = notices[notices.length - 1] as keyof typeof badges
+        const lastTitle = badges[lastId]
+        if (lastTitle) setNotice(`Lencana terbuka: ${lastTitle}`)
+      }
+    }
+    sync()
+    return interactions.subscribe(sync)
+  }, [])
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-xl font-bold text-[#fff8e9]">
+          Pencapaian Pengunjung
+        </h2>
+        <span className="font-mono text-xs text-[#ffcb70]">
+          {earned.length} / {badgeEntries.length} terbuka
+        </span>
+      </div>
+      {notice && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-center justify-between gap-2 rounded-xl border border-[#ffcb70]/40 bg-[#1b1e38] px-3.5 py-2 font-mono text-xs text-[#ffcb70]"
         >
-          Jalankan
+          <span>{notice}</span>
+          <button
+            type="button"
+            onClick={() => setNotice(null)}
+            className="text-[#c2c2d6] hover:text-[#fff8e9]"
+            aria-label="Tutup pemberitahuan lencana"
+          >
+            ✕
+          </button>
+        </div>
+      )}
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+        {badgeEntries.map(([id, title]) => {
+          const unlocked = earned.includes(id)
+          return (
+            <div
+              key={id}
+              className={`rounded-xl border p-3 transition ${
+                unlocked
+                  ? 'border-[#ffcb70]/45 bg-[#1b1e38]'
+                  : 'border-[#ffcb70]/10 bg-[#0c0d1c]/60 opacity-80'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-xs font-semibold text-[#fff8e9]">
+                  {title}
+                </span>
+                <span
+                  className={`rounded-full px-2 py-0.5 font-mono text-[10px] ${
+                    unlocked
+                      ? 'bg-[#ffcb70]/15 text-[#ffcb70]'
+                      : 'bg-white/5 text-[#c2c2d6]'
+                  }`}
+                >
+                  {unlocked ? 'Terbuka' : 'Terkunci'}
+                </span>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+export function Terminal({ projects }: TerminalProps) {
+  const [open, setOpen] = useState(false)
+  const [reply, setReply] = useState<{
+    text: string
+    href?: string
+    action?: string
+  }>({ text: '' })
+  const [history, setHistory] = useState<
+    { cmd: string; text: string; href?: string }[]
+  >([])
+  const triggerRef = useRef<HTMLButtonElement | null>(null)
+  const inputRef = useRef<HTMLInputElement | null>(null)
+
+  useEffect(() => {
+    if (open) {
+      interactions.track('terminal:open', null)
+      inputRef.current?.focus()
+    }
+  }, [open])
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null
+      const typing =
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+
+      if (e.altKey && e.shiftKey && e.key.toLowerCase() === 't' && !typing) {
+        e.preventDefault()
+        if (open) {
+          setOpen(false)
+          triggerRef.current?.focus()
+        } else {
+          setOpen(true)
+        }
+      } else if (e.key === 'Escape' && open) {
+        e.preventDefault()
+        setOpen(false)
+        triggerRef.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [open])
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <button
+          ref={triggerRef}
+          type="button"
+          onClick={() => setOpen((prev) => !prev)}
+          aria-expanded={open}
+          aria-label="Buka terminal"
+          className="inline-flex items-center gap-2 rounded-xl border border-[#ffcb70]/20 bg-[#0c0d1c] px-3.5 py-2 font-mono text-xs text-[#fff8e9] hover:border-[#ffcb70]"
+        >
+          <span aria-hidden="true">&gt;_</span>
+          <span>Buka terminal</span>
+          <span className="hidden rounded bg-white/5 px-1.5 py-0.5 text-[10px] text-[#c2c2d6] sm:inline">
+            Alt+Shift+T
+          </span>
         </button>
       </div>
-      <output className="block min-h-[1.25rem] text-xs text-[#22d3ee]">
-        {reply}
-      </output>
-    </form>
+
+      {open && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            const line = String(new FormData(e.currentTarget).get('line') ?? '')
+            const res = interactions.run(line, projects)
+            if (res.action === 'clear') {
+              setHistory([])
+              setReply({ text: '' })
+              e.currentTarget.reset()
+              return
+            }
+            if (res.action === 'exit') {
+              setOpen(false)
+              triggerRef.current?.focus()
+              return
+            }
+            if (res.action === 'navigate' && res.href) {
+              window.location.assign(res.href)
+              return
+            }
+            setReply({ text: res.text, href: res.href, action: res.action })
+            if (line.trim()) {
+              setHistory((prev) => [
+                ...prev.slice(-4),
+                { cmd: line, text: res.text, href: res.href },
+              ])
+            }
+            e.currentTarget.reset()
+          }}
+          className="min-w-0 space-y-3 rounded-[18px] border border-[#ffcb70]/15 bg-[#0c0d1c] p-4 font-mono text-sm"
+        >
+          {history.length > 0 && (
+            <div className="min-w-0 space-y-1 border-b border-[#ffcb70]/10 pb-2 text-xs text-[#c2c2d6] [overflow-wrap:anywhere]">
+              {history.map((item, idx) => (
+                <div key={idx} className="min-w-0">
+                  <span className="text-[#ffcb70]">&gt; {item.cmd}</span>
+                  <div className="pl-3 text-[#fff8e9]/85">{item.text}</div>
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="flex min-w-0 flex-col gap-2.5 sm:flex-row sm:items-center">
+            <label className="flex min-w-0 flex-1 flex-col gap-1.5 text-[#ffcb70] sm:flex-row sm:items-center">
+              <span className="shrink-0">Terminal</span>
+              <input
+                ref={inputRef}
+                name="line"
+                placeholder="help"
+                autoComplete="off"
+                className="w-full min-w-0 flex-1 rounded-lg border border-[#ffcb70]/20 bg-[#13152a] px-3 py-2 text-sm text-[#fff8e9]"
+              />
+            </label>
+            <button
+              type="submit"
+              className="w-full shrink-0 rounded-lg bg-[#ffcb70] px-4 py-2 text-sm font-semibold text-[#0c0d1c] hover:bg-[#ffd98e] sm:w-auto"
+            >
+              Jalankan
+            </button>
+          </div>
+          <output className="block min-h-[1.25rem] min-w-0 text-xs text-[#22d3ee] [overflow-wrap:anywhere]">
+            {reply.action === 'link' && reply.href ? (
+              <a
+                href={reply.href}
+                target="_blank"
+                rel="noreferrer"
+                className="text-[#22d3ee] underline"
+              >
+                {reply.text}
+              </a>
+            ) : (
+              reply.text
+            )}
+          </output>
+        </form>
+      )}
+    </div>
   )
 }
 
 export function GraphicsControl({ preferences }: { preferences: Preferences }) {
+  const [quality, setQuality] = useState(preferences.qualityRequested)
+  const [reduced, setReduced] = useState(false)
+
+  useEffect(() => {
+    const sync = () => setQuality(interactions.snapshot().quality)
+    sync()
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    setReduced(mq.matches)
+    const onChange = (e: MediaQueryListEvent) => setReduced(e.matches)
+    mq.addEventListener?.('change', onChange)
+    const unsub = interactions.subscribe(sync)
+    return () => {
+      mq.removeEventListener?.('change', onChange)
+      unsub()
+    }
+  }, [])
+
+  const effective =
+    reduced || quality === 'low' ? 'low' : quality === 'auto' ? 'high' : quality
+
   return (
-    <label className="flex items-center justify-between gap-3 rounded-xl border border-[#b9a3ff]/15 bg-[#0d0d16]/75 px-3.5 py-2.5 text-xs text-[#a6a4bc]">
-      <span>Kualitas grafis</span>
-      <select
-        disabled
-        defaultValue={preferences.qualityRequested}
-        className="rounded-lg border border-[#b9a3ff]/20 bg-[#151522] px-2.5 py-1 font-mono text-xs text-[#f5f5fa]"
+    <div className="space-y-2 rounded-xl border border-[#ffcb70]/15 bg-[#0c0d1c]/75 px-3.5 py-2.5 text-xs text-[#c2c2d6]">
+      <div className="flex items-center justify-between gap-2">
+        <span>Kualitas grafis</span>
+        <span className="font-mono text-[#ffcb70]">
+          Efektif: {effective}
+          {reduced ? ' (Minim Gerak)' : ''}
+        </span>
+      </div>
+      <div
+        className="grid grid-cols-2 gap-1.5 sm:grid-cols-4"
+        role="group"
+        aria-label="Kualitas grafis"
       >
-        <option value="auto">Otomatis</option>
-        <option value="high">Tinggi</option>
-        <option value="medium">Sedang</option>
-        <option value="low">Rendah</option>
-      </select>
-    </label>
+        {(
+          [
+            ['auto', 'Otomatis'],
+            ['high', 'Tinggi'],
+            ['medium', 'Sedang'],
+            ['low', 'Rendah'],
+          ] as const
+        ).map(([val, label]) => (
+          <button
+            key={val}
+            type="button"
+            aria-pressed={quality === val}
+            onClick={() => {
+              interactions.setQuality(val)
+              setQuality(val)
+            }}
+            className={`rounded-lg border px-2 py-1 font-mono text-[11px] transition ${
+              quality === val
+                ? 'border-[#ffcb70] bg-[#ffcb70]/25 text-[#fff8e9]'
+                : 'border-[#ffcb70]/15 bg-[#13152a] text-[#c2c2d6]'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export function LightweightCursor() {
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null)
+  const [enabled, setEnabled] = useState(false)
+
+  useEffect(() => {
+    const check = () => {
+      const fine = window.matchMedia('(pointer: fine)').matches
+      const reduced = window.matchMedia(
+        '(prefers-reduced-motion: reduce)',
+      ).matches
+      const low = interactions.snapshot().quality === 'low'
+      setEnabled(fine && !reduced && !low)
+    }
+    check()
+    const unsub = interactions.subscribe(check)
+    return unsub
+  }, [])
+
+  useEffect(() => {
+    if (!enabled) {
+      setPos(null)
+      return
+    }
+    const onMove = (e: MouseEvent) => setPos({ x: e.clientX, y: e.clientY })
+    window.addEventListener('mousemove', onMove, { passive: true })
+    return () => window.removeEventListener('mousemove', onMove)
+  }, [enabled])
+
+  if (!enabled || !pos) return null
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed top-0 left-0 z-50 hidden h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#ffcb70]/60 bg-[#ffcb70]/10 md:block"
+      style={{ transform: `translate3d(${pos.x}px, ${pos.y}px, 0)` }}
+    />
+  )
+}
+
+export function SkillsPanel({
+  projects,
+}: {
+  projects: DetailProps['project'][]
+}) {
+  const skills = useMemo(() => {
+    const map = new Map<string, DetailProps['project'][]>()
+    for (const project of projects) {
+      for (const tech of project.technologies) {
+        const list = map.get(tech) ?? []
+        list.push(project)
+        map.set(tech, list)
+      }
+    }
+    return Array.from(map.entries())
+  }, [projects])
+
+  const [selectedSkill, setSelectedSkill] = useState<string | null>(null)
+  const selectedProjects =
+    skills.find(([name]) => name === selectedSkill)?.[1] ?? []
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap gap-2">
+        {skills.map(([tech]) => {
+          const active = selectedSkill === tech
+          return (
+            <button
+              key={tech}
+              type="button"
+              aria-expanded={active}
+              onClick={() => {
+                const next = active ? null : tech
+                setSelectedSkill(next)
+                if (next) {
+                  interactions.track('skill:open', next)
+                }
+              }}
+              className={`rounded-full border px-3 py-1 font-mono text-xs transition ${
+                active
+                  ? 'border-[#ffcb70] bg-[#ffcb70]/15 text-[#fff8e9]'
+                  : 'border-[#fff8e9]/15 bg-[#0c0d1c] text-[#c2c2d6] hover:border-[#ffcb70]/50'
+              }`}
+            >
+              {tech}
+            </button>
+          )
+        })}
+      </div>
+
+      {selectedSkill && (
+        <div
+          className="rounded-xl border border-[#ffcb70]/30 bg-[#0c0d1c] p-3.5 text-xs"
+          role="region"
+          aria-label={`Proyek menggunakan ${selectedSkill}`}
+        >
+          <p className="mb-2 font-mono text-[#ffcb70]">
+            Digunakan pada {selectedProjects.length} proyek:
+          </p>
+          <ul className="flex flex-wrap gap-2">
+            {selectedProjects.map((project) => (
+              <li key={project.id}>
+                <a
+                  href={projectPath(project)}
+                  className="inline-flex items-center rounded-lg border border-[#fff8e9]/15 bg-[#13152a] px-2.5 py-1 text-[#fff8e9] no-underline hover:border-[#ffcb70]"
+                >
+                  {project.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
   )
 }

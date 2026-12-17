@@ -1,216 +1,125 @@
 ---
-import { projectPath } from '../data/projects'
 import type { HomeProps } from '../contracts'
 import {
   ProjectCatalog,
   ActivityPanel,
   Terminal,
   GraphicsControl,
+  StaticCoreButton,
+  AchievementsPanel,
+  LightweightCursor,
+  SkillsPanel,
 } from './Modules'
+import { MejaFajar } from './MejaFajar'
 
 type Props = HomeProps
 const { name, catalog, activity, preferences, visits } = Astro.props
-const featuredProject =
-  catalog.projects.find((p) => p.featured) ?? catalog.projects[0]
 ---
 
-<header class="sticky top-0 z-30 border-b border-[#b9a3ff]/15 bg-[#0d0d16]/85 backdrop-blur-md">
-  <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+<header class="sticky top-0 z-30 border-b border-[#fff8e9]/12 bg-[#0c0d1c]/90 backdrop-blur-md">
+  <div class="mx-auto flex h-12 max-w-6xl items-center justify-between gap-4 px-4 sm:h-14 sm:px-6">
     <a
       href="/"
-      class="inline-flex items-center gap-3 font-bold tracking-tight text-[#f5f5fa] no-underline"
+      class="inline-flex items-center gap-2.5 font-bold tracking-tight text-[#fff8e9] no-underline"
     >
-      <span class="grid h-8 w-8 place-items-center rounded-lg border border-[#8b5cf6]/45 bg-[#211e35] font-mono text-xs text-[#b9a3ff]">
-        FD
-      </span>
+      <img
+        src="/visual/fajar.svg"
+        alt=""
+        width="24"
+        height="24"
+        class="h-6 w-6"
+      />
       <span>FajarDL</span>
-      <span class="hidden rounded-full border border-[#22d3ee]/25 bg-[#22d3ee]/10 px-2 py-0.5 font-mono text-[11px] text-[#22d3ee] sm:inline-block">
-        SYS.LIVE
-      </span>
     </a>
-    <span class="font-mono text-xs text-[#a6a4bc]">Mode Gelap Permanen</span>
   </div>
 </header>
 
-<main class="mx-auto max-w-6xl space-y-8 px-4 py-7 sm:px-6 sm:py-10">
-  <section aria-labelledby="sys00-title" class="space-y-3">
-    <p class="inline-flex items-center gap-2 font-mono text-xs tracking-wider text-[#b9a3ff] uppercase">
-      <span class="h-2 w-2 rounded-full bg-[#22d3ee]" aria-hidden="true"></span>
-      SYS.00 · Ikhtisar Sistem
-    </p>
-
-    <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
-      <div class="flex flex-col justify-between gap-6 rounded-[22px] border border-[#b9a3ff]/15 bg-[#151522] p-5 sm:p-7 lg:col-span-7">
-        <div class="space-y-3">
-          <h1
-            id="sys00-title"
-            class="text-3xl font-bold tracking-tight text-[#f5f5fa] sm:text-4xl"
-          >
-            {name}
-          </h1>
-          <p class="font-mono text-sm text-[#b9a3ff]">
-            Generalis teknologi • AI dan keamanan siber
-          </p>
-          <p class="max-w-2xl text-sm leading-relaxed text-[#a6a4bc] sm:text-base">
-            Berawal dari rasa penasaran, saya senang mengeksplorasi teknologi
-            baru, memahami cara kerjanya, dan mengubahnya menjadi sesuatu yang
-            berguna.
-          </p>
-        </div>
-
-        {featuredProject && (
-          <article class="space-y-3 rounded-[18px] border border-[#8b5cf6]/40 bg-[#211e35] p-5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="rounded-full border border-[#fbbf24]/30 bg-[#fbbf24]/10 px-2.5 py-0.5 font-mono text-xs text-[#fbbf24]">
-                Sorotan Utama
-              </span>
-              <span class="font-mono text-xs text-[#a6a4bc]">
-                /projects/{featuredProject.slug}/
-              </span>
-            </div>
-            <h2 class="text-xl font-bold text-[#f5f5fa]">
-              {featuredProject.title}
-            </h2>
-            <p class="text-sm text-[#a6a4bc]">{featuredProject.summary}</p>
-            <div class="flex flex-wrap gap-2 pt-1">
-              <a
-                href={projectPath(featuredProject)}
-                class="inline-flex items-center rounded-xl bg-[#6d42ce] px-4 py-2 text-sm font-semibold text-white no-underline transition hover:bg-[#7c3aed]"
-              >
-                Baca studi kasus →
-              </a>
-              <a
-                href={featuredProject.repoUrl}
-                target="_blank"
-                rel="noreferrer"
-                class="inline-flex items-center rounded-xl border border-[#b9a3ff]/20 bg-[#151522] px-4 py-2 text-sm text-[#f5f5fa] no-underline transition hover:border-[#8b5cf6]/50"
-              >
-                Repositori GitHub
-              </a>
-            </div>
-          </article>
-        )}
-      </div>
-
-      <aside
-        aria-label="Hybrid Core Statis dan Kontrol Grafis"
-        class="flex flex-col justify-between gap-4 rounded-[22px] border border-[#b9a3ff]/15 bg-gradient-to-b from-[#211e35]/80 to-[#151522] p-5 lg:col-span-5"
+<main class="mx-auto max-w-6xl space-y-6 px-4 py-4 sm:space-y-8 sm:px-6 sm:py-6">
+  <section
+    data-module-id="sys-00"
+    aria-labelledby="sys00-title"
+    class="space-y-3"
+  >
+    <div class="space-y-1">
+      <h1
+        id="sys00-title"
+        class="text-2xl font-bold tracking-tight text-[#fff8e9] sm:text-4xl"
       >
-        <div class="relative grid min-h-[220px] place-items-center rounded-[18px] border border-[#b9a3ff]/15 bg-[#0d0d16]/75 p-4">
-          <svg
-            class="core-svg-animated h-44 w-44 max-w-full"
-            viewBox="0 0 200 200"
-            fill="none"
-            aria-hidden="true"
-          >
-            <circle
-              cx="100"
-              cy="100"
-              r="78"
-              stroke="rgba(185,163,255,0.24)"
-              stroke-dasharray="4 6"
-            ></circle>
-            <polygon
-              points="100,26 164,63 164,137 100,174 36,137 36,63"
-              stroke="#8B5CF6"
-              stroke-width="1.6"
-              fill="rgba(139,92,246,0.08)"
-            ></polygon>
-            <polygon
-              points="100,48 144,74 144,126 100,152 56,126 56,74"
-              stroke="#22D3EE"
-              stroke-width="1.2"
-              fill="rgba(34,211,238,0.06)"
-            ></polygon>
-            <circle
-              cx="100"
-              cy="100"
-              r="18"
-              fill="#B9A3FF"
-              fill-opacity="0.28"
-              stroke="#F5F5FA"
-              stroke-width="1.2"
-            ></circle>
-          </svg>
-          <div class="flex w-full items-center justify-between pt-2 font-mono text-[11px] text-[#a6a4bc]">
-            <span>HYBRID CORE · STATIS</span>
-            <span>Mode: {preferences.qualityEffective}</span>
-          </div>
-        </div>
+        {name}
+      </h1>
+      <p class="font-mono text-xs text-[#ffcb70] sm:text-sm">
+        Generalis teknologi · AI dan keamanan siber
+      </p>
+    </div>
 
-        <GraphicsControl preferences={preferences} />
-      </aside>
+    <MejaFajar projects={catalog.projects} client:load />
+
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <StaticCoreButton client:visible />
+      <GraphicsControl preferences={preferences} client:load />
     </div>
   </section>
 
-  <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-[#a6a4bc]">
-    <span>
-      ↓ Gulir untuk modul berikutnya: Tentang Saya &amp; Katalog Karya
-    </span>
-    <span>SYS.01 — SYS.06</span>
-  </div>
-
   <section class="grid grid-cols-1 gap-5 md:grid-cols-12" aria-label="Profil">
-    <article class="rounded-[22px] border border-[#b9a3ff]/15 bg-[#151522] p-6 md:col-span-6">
-      <p class="mb-2 font-mono text-xs text-[#b9a3ff] uppercase">
-        SYS.01 · Tentang Saya
-      </p>
-      <h2 class="mb-2 text-xl font-bold text-[#f5f5fa]">
-        Pendekatan eksplorasi sistem
-      </h2>
-      <p class="text-sm leading-relaxed text-[#a6a4bc]">
-        Saya suka mencoba beberapa pendekatan untuk memahami cara kerja sebuah
-        sistem. Belakangan ini, saya tertarik pada kecerdasan buatan dan
-        keamanan siber.
+    <article
+      data-module-id="sys-01"
+      class="rounded-[20px] border border-[#fff8e9]/12 bg-[#13152a] p-5 sm:p-6 md:col-span-6"
+    >
+      <h2 class="mb-2 text-xl font-bold text-[#fff8e9]">Tentang Saya</h2>
+      <p class="text-sm leading-relaxed text-[#c2c2d6]">
+        Berawal dari rasa penasaran, saya senang mengeksplorasi teknologi baru,
+        memahami cara kerjanya, dan mengubahnya menjadi sesuatu yang berguna.
+        Belakangan ini, saya tertarik pada kecerdasan buatan dan keamanan siber.
       </p>
     </article>
 
-    <article class="rounded-[22px] border border-[#b9a3ff]/15 bg-[#151522] p-6 md:col-span-6">
-      <p class="mb-2 font-mono text-xs text-[#b9a3ff] uppercase">
-        SYS.02 · Keahlian &amp; Minat
-      </p>
-      <h2 class="mb-3 text-xl font-bold text-[#f5f5fa]">
-        Terhubung ke proyek nyata
+    <article
+      data-module-id="sys-02"
+      class="rounded-[20px] border border-[#fff8e9]/12 bg-[#13152a] p-5 sm:p-6 md:col-span-6"
+    >
+      <h2 class="mb-3 text-xl font-bold text-[#fff8e9]">
+        Keahlian &amp; Minat
       </h2>
-      <div class="flex flex-wrap gap-2">
-        {['Laravel / PHP', 'TypeScript', 'AI / LLM', 'Keamanan Siber'].map(
-          (skill) => (
-            <span class="rounded-full border border-[#b9a3ff]/15 bg-white/5 px-3 py-1 font-mono text-xs text-[#f5f5fa]">
-              {skill}
-            </span>
-          ),
-        )}
-      </div>
+      <SkillsPanel projects={catalog.projects} client:visible />
     </article>
   </section>
 
   <section
     id="katalog-proyek"
+    data-module-id="sys-03"
     tabindex="-1"
     style="scroll-margin-top: 5rem"
     aria-label="Katalog Proyek dan Aktivitas"
-    class="space-y-5 rounded-[22px] border border-[#b9a3ff]/15 bg-[#151522] p-5 sm:p-7"
+    class="space-y-5 rounded-[20px] border border-[#fff8e9]/12 bg-[#13152a] p-5 sm:p-7"
   >
-    <p class="font-mono text-xs text-[#b9a3ff] uppercase">
-      SYS.03 · Katalog Proyek &amp; Aktivitas GitHub
-    </p>
     <ProjectCatalog catalog={catalog} client:load />
     <ActivityPanel activity={activity} client:visible />
   </section>
 
   <section
-    aria-label="Terminal Interaktif"
-    class="rounded-[22px] border border-[#b9a3ff]/15 bg-[#151522] p-5 sm:p-7"
+    data-module-id="sys-04"
+    aria-label="Pencapaian Pengunjung"
+    class="rounded-[20px] border border-[#fff8e9]/12 bg-[#13152a] p-5 sm:p-7"
   >
-    <p class="mb-3 font-mono text-xs text-[#b9a3ff] uppercase">
-      SYS.05 · Terminal Lokal
-    </p>
+    <AchievementsPanel client:load />
+  </section>
+
+  <section
+    data-module-id="sys-05"
+    aria-label="Terminal Interaktif"
+    class="rounded-[20px] border border-[#fff8e9]/12 bg-[#13152a] p-5 sm:p-7"
+  >
     <Terminal projects={catalog.projects} client:load />
   </section>
 
-  <footer class="flex flex-wrap items-center justify-between gap-3 rounded-[22px] border border-[#b9a3ff]/15 bg-[#151522] px-6 py-4 text-sm text-[#a6a4bc]">
+  <LightweightCursor client:idle />
+
+  <footer
+    data-module-id="sys-06"
+    class="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-[#fff8e9]/12 bg-[#13152a] px-6 py-4 text-sm text-[#c2c2d6]"
+  >
     <div class="flex flex-wrap items-center gap-3">
-      <strong class="text-[#f5f5fa]">SYS.06 · Koneksi</strong>
+      <strong class="text-[#fff8e9]">Koneksi</strong>
       <a href="https://github.com/FajarDL" target="_blank" rel="noreferrer">
         GitHub
       </a>
