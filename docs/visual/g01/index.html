@@ -524,8 +524,10 @@
       * { transition-duration: 0.01ms !important; }
     }
 
-    body.reduced-motion .core-svg { animation: none !important; }
-    body.reduced-motion * { transition-duration: 0.01ms !important; }
+    body.reduced-motion .core-svg,
+    body.low-quality .core-svg { animation: none !important; }
+    body.reduced-motion *,
+    body.low-quality * { transition-duration: 0.01ms !important; }
 
     /* Responsif seluler 390px: nama & karya di atas area 3D */
     @media (max-width: 900px) {
@@ -537,6 +539,7 @@
       .projects-preview { grid-template-columns: 1fr; }
       .identity-panel { padding: 20px; }
       .core-stage { min-height: 220px; }
+      .core-svg { width: min(210px, 100%); height: auto; }
       .kbd { display: none; }
     }
 
@@ -549,6 +552,13 @@
         white-space: nowrap;
       }
       .btn-terminal span:nth-child(2) { display: none; }
+    }
+
+    @media (max-width: 420px) {
+      .quality-pills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .identity-panel,
+      .core-panel,
+      .module-card { padding: 16px; }
     }
   </style>
 </head>
@@ -716,28 +726,53 @@
     const motionState = document.getElementById('motionState');
     const coreLabel = document.getElementById('coreModeLabel');
     const qualityStatus = document.getElementById('qualityStatus');
+    const reducedMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    let requestedQuality = 'Otomatis';
+    let manualReduced = null;
+
+    function renderGraphicsState() {
+      const prefersReduced = manualReduced !== null ? manualReduced : reducedMedia.matches;
+      const effectiveQuality = prefersReduced || requestedQuality === 'Rendah'
+        ? 'Rendah'
+        : requestedQuality === 'Otomatis'
+          ? 'Tinggi'
+          : requestedQuality;
+
+      document.body.classList.toggle('reduced-motion', prefersReduced);
+      document.body.classList.toggle('low-quality', effectiveQuality === 'Rendah');
+
+      motionBtn.setAttribute('aria-pressed', String(prefersReduced));
+      motionState.textContent = prefersReduced ? 'Aktif' : 'Mati';
+
+      qualityStatus.textContent = requestedQuality === 'Otomatis'
+        ? 'Otomatis → ' + effectiveQuality
+        : requestedQuality;
+      coreLabel.textContent = 'Mode efektif: ' + effectiveQuality + (prefersReduced ? ' (Minim Gerak)' : '');
+    }
 
     motionBtn.addEventListener('click', () => {
-      const active = document.body.classList.toggle('reduced-motion');
-      motionBtn.setAttribute('aria-pressed', String(active));
-      motionState.textContent = active ? 'Aktif' : 'Mati';
-      if (active) {
-        coreLabel.textContent = 'Mode efektif: Statis (Minim Gerak)';
-      } else {
-        coreLabel.textContent = 'Mode efektif: Tinggi';
-      }
+      const current = manualReduced !== null ? manualReduced : reducedMedia.matches;
+      manualReduced = !current;
+      renderGraphicsState();
     });
+
+    if (typeof reducedMedia.addEventListener === 'function') {
+      reducedMedia.addEventListener('change', () => {
+        if (manualReduced === null) renderGraphicsState();
+      });
+    }
 
     document.querySelectorAll('.quality-pill').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.quality-pill').forEach((b) => b.setAttribute('aria-pressed', 'false'));
         btn.setAttribute('aria-pressed', 'true');
-        const mode = btn.dataset.mode;
-        const effective = mode === 'Otomatis' ? 'Tinggi' : mode;
-        qualityStatus.textContent = mode === 'Otomatis' ? 'Otomatis → Tinggi' : mode;
-        coreLabel.textContent = 'Mode efektif: ' + effective;
+        requestedQuality = btn.dataset.mode;
+        renderGraphicsState();
       });
     });
+
+    renderGraphicsState();
   </script>
 </body>
 </html>
