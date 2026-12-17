@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FajarDL System · Mockup Beranda (G01)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #0D0D16;
+      --bg-card: #151522;
+      --bg-elevated: #211E35;
+      --border-subtle: rgba(185, 163, 255, 0.14);
+      --border-strong: rgba(139, 92, 246, 0.42);
+      --accent: #8B5CF6;
+      --accent-soft: #B9A3FF;
+      --text-primary: #F5F5FA;
+      --text-secondary: #A6A4BC;
+      --cyan: #22D3EE;
+      --gold: #FBBF24;
+      --radius-lg: 22px;
+      --radius-md: 18px;
+      --font-display: 'Space Grotesk', system-ui, sans-serif;
+      --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 82% 16%, rgba(139, 92, 246, 0.14), transparent 36%),
+        radial-gradient(circle at 14% 72%, rgba(34, 211, 238, 0.06), transparent 32%),
+        var(--bg-base);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+    :focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 3px;
+      border-radius: 10px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header ringkas tanpa menu tautan bagian atau pengubah tema */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(14px);
+      background: rgba(13, 13, 22, 0.82);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.28), rgba(34, 211, 238, 0.16));
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--accent-soft);
+    }
+
+    .brand-status {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--cyan);
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.22);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-terminal,
+    .btn-motion-preview {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-primary);
+      transition: border-color 180ms ease, background 180ms ease;
+    }
+
+    .btn-terminal:hover,
+    .btn-motion-preview:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-elevated);
+    }
+
+    .kbd {
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* Indikator progres vertikal di tepi kanan */
+    .vertical-progress {
+      position: fixed;
+      right: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 10px 8px;
+      border-radius: 999px;
+      background: rgba(21, 21, 34, 0.72);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(10px);
+    }
+
+    .progress-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(166, 164, 188, 0.35);
+    }
+
+    .progress-dot.active {
+      height: 22px;
+      background: var(--accent);
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.7);
+    }
+
+    /* Grid 12 kolom beranda SYS.00 */
+    main {
+      padding: 28px 0 72px;
+    }
+
+    .sys-label {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-soft);
+      margin-bottom: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sys-label::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--cyan);
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .identity-panel {
+      grid-column: span 7;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+    }
+
+    .identity-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.9rem, 3.2vw, 2.75rem);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      margin-bottom: 8px;
+    }
+
+    .identity-role {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      color: var(--accent-soft);
+      margin-bottom: 14px;
+    }
+
+    .identity-bio {
+      color: var(--text-secondary);
+      font-size: 1rem;
+      max-width: 58ch;
+    }
+
+    /* Cuplikan karya nyata langsung di layar awal */
+    .featured-work {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .featured-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .badge-featured {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--gold);
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .featured-title {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    .featured-desc {
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .cta-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: transform 180ms ease, background 180ms ease;
+    }
+
+    .btn-primary:hover { background: #7C3AED; transform: translateY(-1px); }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .btn-secondary:hover { color: var(--text-primary); border-color: var(--border-strong); }
+
+    /* Hybrid Core Panel */
+    .core-panel {
+      grid-column: span 5;
+      background: linear-gradient(180deg, rgba(33, 30, 53, 0.65), rgba(21, 21, 34, 0.92));
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .core-stage {
+      min-height: 280px;
+      border-radius: var(--radius-md);
+      background: radial-gradient(circle at center, rgba(139, 92, 246, 0.18), rgba(13, 13, 22, 0.72));
+      border: 1px solid rgba(185, 163, 255, 0.12);
+      display: grid;
+      place-items: center;
+      position: relative;
+      padding: 16px;
+    }
+
+    .core-svg {
+      width: 210px;
+      height: 210px;
+      animation: coreFloat 7s ease-in-out infinite;
+    }
+
+    @keyframes coreFloat {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(4deg); }
+    }
+
+    .core-caption {
+      position: absolute;
+      bottom: 12px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    .quality-control {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: rgba(13, 13, 22, 0.68);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+
+    .quality-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .quality-head strong {
+      color: var(--accent-soft);
+      font-family: var(--font-mono);
+      font-weight: 500;
+    }
+
+    .quality-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .quality-pill {
+      padding: 7px 8px;
+      border-radius: 10px;
+      font-size: 0.76rem;
+      font-family: var(--font-mono);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+    }
+
+    .quality-pill[aria-pressed="true"] {
+      background: rgba(139, 92, 246, 0.22);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    /* Petunjuk gulir & modul berikutnya terlihat di tepi bawah */
+    .scroll-cue {
+      margin: 18px 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 20px;
+      margin-top: 12px;
+    }
+
+    .module-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+
+    .span-6 { grid-column: span 6; }
+    .span-12 { grid-column: span 12; }
+
+    .module-title {
+      font-family: var(--font-display);
+      font-size: 1.32rem;
+      margin-bottom: 10px;
+    }
+
+    .module-text {
+      color: var(--text-secondary);
+      font-size: 0.96rem;
+    }
+
+    .projects-preview {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .project-mini {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .project-mini:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-elevated);
+    }
+
+    .project-mini h3 {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+    }
+
+    .project-mini p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .site-footer {
+      margin-top: 28px;
+      padding: 20px 24px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    /* Mode minim gerak: prefers-reduced-motion atau sakelar pratinjau */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .core-svg { animation: none; }
+      * { transition-duration: 0.01ms !important; }
+    }
+
+    body.reduced-motion .core-svg { animation: none !important; }
+    body.reduced-motion * { transition-duration: 0.01ms !important; }
+
+    /* Responsif seluler 390px: nama & karya di atas area 3D */
+    @media (max-width: 900px) {
+      .container { padding: 0 16px; }
+      .vertical-progress { display: none; }
+      .identity-panel,
+      .core-panel,
+      .span-6 { grid-column: span 12; }
+      .projects-preview { grid-template-columns: 1fr; }
+      .identity-panel { padding: 20px; }
+      .core-stage { min-height: 220px; }
+      .kbd { display: none; }
+    }
+
+    @media (max-width: 520px) {
+      .brand-status { display: none; }
+      .btn-motion-preview,
+      .btn-terminal {
+        padding: 6px 10px;
+        font-size: 0.74rem;
+        white-space: nowrap;
+      }
+      .btn-terminal span:nth-child(2) { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="FajarDL Beranda">
+        <span class="brand-mark">FD</span>
+        <span>FajarDL</span>
+        <span class="brand-status">SYS.LIVE</span>
+      </a>
+      <div class="header-actions">
+        <button type="button" class="btn-motion-preview" id="toggleMotion" aria-pressed="false">
+          Minim Gerak: <span id="motionState">Mati</span>
+        </button>
+        <button type="button" class="btn-terminal" aria-label="Buka terminal">
+          <span>&gt;_</span>
+          <span>Terminal</span>
+          <span class="kbd">Alt+Shift+T</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="vertical-progress" aria-label="Indikator progres modul">
+    <span class="progress-dot active" title="SYS.00 Ikhtisar"></span>
+    <span class="progress-dot" title="SYS.01 Tentang Saya"></span>
+    <span class="progress-dot" title="SYS.02 Keahlian"></span>
+    <span class="progress-dot" title="SYS.03 Proyek"></span>
+    <span class="progress-dot" title="SYS.06 Koneksi"></span>
+  </nav>
+
+  <main class="container">
+    <section aria-labelledby="sys00-title">
+      <span class="sys-label">SYS.00 · Ikhtisar Sistem</span>
+      <div class="overview-grid">
+        <div class="identity-panel">
+          <div>
+            <h1 id="sys00-title" class="identity-title">Fajar Daya Lutfiana</h1>
+            <p class="identity-role">Generalis teknologi • AI dan keamanan siber</p>
+            <p class="identity-bio">
+              Berawal dari rasa penasaran, saya senang mengeksplorasi teknologi baru, memahami cara kerjanya, dan mengubahnya menjadi sesuatu yang berguna.
+            </p>
+          </div>
+
+          <article class="featured-work" aria-label="Sorotan karya utama">
+            <div class="featured-head">
+              <span class="badge-featured">Sorotan Utama · Studi Kasus</span>
+              <span style="font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-secondary);">/projects/timai-api/</span>
+            </div>
+            <h2 class="featured-title">TimAI API</h2>
+            <p class="featured-desc">
+              API Laravel untuk mengelola agen AI, meninjau riwayat prompt, dan memperkirakan biaya penggunaan token.
+            </p>
+            <div class="chip-row">
+              <span class="chip">Laravel</span>
+              <span class="chip">PHP</span>
+              <span class="chip">REST API</span>
+              <span class="chip">AI</span>
+            </div>
+            <div class="cta-row">
+              <a href="timai-api.html" class="btn-primary">Buka Studi Kasus TimAI →</a>
+              <a href="https://github.com/FajarDL/TimAI-API" class="btn-secondary" target="_blank" rel="noreferrer">Lihat Repo GitHub</a>
+            </div>
+          </article>
+        </div>
+
+        <aside class="core-panel" aria-label="Hybrid Core dan Kontrol Grafis">
+          <div class="core-stage">
+            <svg class="core-svg" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+              <circle cx="100" cy="100" r="78" stroke="rgba(185,163,255,0.24)" stroke-dasharray="4 6" />
+              <polygon points="100,26 164,63 164,137 100,174 36,137 36,63" stroke="#8B5CF6" stroke-width="1.6" fill="rgba(139,92,246,0.08)" />
+              <polygon points="100,48 144,74 144,126 100,152 56,126 56,74" stroke="#22D3EE" stroke-width="1.2" fill="rgba(34,211,238,0.06)" />
+              <circle cx="100" cy="100" r="18" fill="#B9A3FF" fill-opacity="0.28" stroke="#F5F5FA" stroke-width="1.2" />
+              <circle cx="100" cy="26" r="3" fill="#22D3EE" />
+              <circle cx="164" cy="137" r="3" fill="#FBBF24" />
+              <circle cx="36" cy="137" r="3" fill="#B9A3FF" />
+            </svg>
+            <div class="core-caption">
+              <span>HYBRID CORE · ABSTRAK</span>
+              <span id="coreModeLabel">Mode efektif: Tinggi</span>
+            </div>
+          </div>
+
+          <div class="quality-control" role="group" aria-label="Kualitas grafis">
+            <div class="quality-head">
+              <span>Kualitas grafis</span>
+              <strong id="qualityStatus">Otomatis → Tinggi</strong>
+            </div>
+            <div class="quality-pills">
+              <button type="button" class="quality-pill" aria-pressed="true" data-mode="Otomatis">Otomatis</button>
+              <button type="button" class="quality-pill" aria-pressed="false" data-mode="Tinggi">Tinggi</button>
+              <button type="button" class="quality-pill" aria-pressed="false" data-mode="Sedang">Sedang</button>
+              <button type="button" class="quality-pill" aria-pressed="false" data-mode="Rendah">Rendah</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <div class="scroll-cue">
+      <span>↓ Gulir untuk modul berikutnya: Tentang Saya, Keahlian &amp; Katalog Karya</span>
+      <span>SYS.01 — SYS.06</span>
+    </div>
+
+    <section class="module-grid" aria-label="Modul lanjutan">
+      <article class="module-card span-6">
+        <span class="sys-label">SYS.01 · Tentang Saya</span>
+        <h2 class="module-title">Pendekatan eksplorasi sistem</h2>
+        <p class="module-text">
+          Saya suka mencoba beberapa pendekatan untuk memahami cara kerja sebuah sistem. Belakangan ini, saya tertarik pada kecerdasan buatan dan keamanan siber. Di waktu luang, saya biasanya bermain game simulasi atau mencoba teknologi baru.
+        </p>
+      </article>
+
+      <article class="module-card span-6">
+        <span class="sys-label">SYS.02 · Keahlian &amp; Minat</span>
+        <h2 class="module-title">Terhubung langsung ke proyek</h2>
+        <div class="chip-row" style="margin-top: 12px;">
+          <span class="chip">Laravel / PHP</span>
+          <span class="chip">TypeScript</span>
+          <span class="chip">Python</span>
+          <span class="chip">AI / LLM</span>
+          <span class="chip">Keamanan Siber</span>
+        </div>
+      </article>
+
+      <article class="module-card span-12">
+        <span class="sys-label">SYS.03 · Katalog Proyek &amp; Aktivitas GitHub</span>
+        <h2 class="module-title">Empat Karya Awal</h2>
+        <div class="projects-preview">
+          <a href="timai-api.html" class="project-mini">
+            <h3>TimAI API</h3>
+            <p>API Laravel untuk mengelola agen AI, meninjau riwayat prompt, dan memperkirakan biaya token.</p>
+          </a>
+          <div class="project-mini">
+            <h3>SI-ROTASI</h3>
+            <p>Aplikasi untuk membagi dan menjadwalkan giliran penanggung jawab mata kuliah.</p>
+          </div>
+          <div class="project-mini">
+            <h3>Bot Tanya Jawab Discord</h3>
+            <p>Bot berbasis Gemini untuk membahas materi kuliah, meringkas bahan belajar, dan menelusuri error.</p>
+          </div>
+          <div class="project-mini">
+            <h3>BacaBaca</h3>
+            <p>Ruang baca digital dengan pilihan tema dan tipografi untuk membaca dengan nyaman.</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <footer class="site-footer">
+      <div>
+        <strong>SYS.06 · Koneksi</strong> —
+        <a href="https://github.com/FajarDL" target="_blank" rel="noreferrer" style="color: var(--accent-soft);">GitHub</a> ·
+        <a href="https://www.linkedin.com/in/fajar-daya-lutfiana-524550330/" target="_blank" rel="noreferrer" style="color: var(--accent-soft);">LinkedIn</a>
+      </div>
+      <div style="font-family: var(--font-mono); font-size: 0.78rem;">
+        Mockup G01 · Mode Gelap Permanen
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    const motionBtn = document.getElementById('toggleMotion');
+    const motionState = document.getElementById('motionState');
+    const coreLabel = document.getElementById('coreModeLabel');
+    const qualityStatus = document.getElementById('qualityStatus');
+
+    motionBtn.addEventListener('click', () => {
+      const active = document.body.classList.toggle('reduced-motion');
+      motionBtn.setAttribute('aria-pressed', String(active));
+      motionState.textContent = active ? 'Aktif' : 'Mati';
+      if (active) {
+        coreLabel.textContent = 'Mode efektif: Statis (Minim Gerak)';
+      } else {
+        coreLabel.textContent = 'Mode efektif: Tinggi';
+      }
+    });
+
+    document.querySelectorAll('.quality-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.quality-pill').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        btn.setAttribute('aria-pressed', 'true');
+        const mode = btn.dataset.mode;
+        const effective = mode === 'Otomatis' ? 'Tinggi' : mode;
+        qualityStatus.textContent = mode === 'Otomatis' ? 'Otomatis → Tinggi' : mode;
+        coreLabel.textContent = 'Mode efektif: ' + effective;
+      });
+    });
+  </script>
+</body>
+</html>
