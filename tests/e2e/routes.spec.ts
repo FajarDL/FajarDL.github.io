@@ -53,10 +53,30 @@ test('TimAI melalui keyboard di ponsel', async ({ page }) => {
   ).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page.locator('#katalog-proyek')).toBeInViewport()
+  const search = page.getByRole('searchbox')
+  const timai = page.getByRole('link', { name: 'TimAI API', exact: true })
+  await page.locator('astro-island[ssr]').first().waitFor({ state: 'detached' })
+  const filters = page.locator('#katalog-proyek button[aria-pressed]')
+  const filterCount = await filters.count()
+  if (
+    (await page.evaluate(
+      () => sessionStorage.getItem('fajardl.catalog.v1') !== null,
+    )) ||
+    (await timai.evaluate((el) => el === document.activeElement))
+  ) {
+    await expect(timai).toBeFocused()
+    for (let i = 0; i <= filterCount; i++)
+      await page.keyboard.press('Shift+Tab')
+  } else {
+    await page.keyboard.press('Tab')
+  }
+  await expect(search).toBeFocused()
+  for (let i = 0; i < filterCount; i++) {
+    await page.keyboard.press('Tab')
+    await expect(filters.nth(i)).toBeFocused()
+  }
   await page.keyboard.press('Tab')
-  await expect(page.getByRole('searchbox')).toBeFocused()
-  await page.keyboard.press('Tab')
-  await expect(
-    page.getByRole('link', { name: 'TimAI API', exact: true }),
-  ).toBeFocused()
+  await expect(timai).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/projects\/timai-api\/$/)
 })
