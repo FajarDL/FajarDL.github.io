@@ -51,10 +51,21 @@ test('delapan lencana melalui UI, kualitas dan sesi berikutnya', async ({
     page
       .locator('astro-island[component-export="' + name + '"]:not([ssr])')
       .waitFor({ state: 'attached' })
-  const core = page.getByRole('button', { name: 'Aktifkan inti sistem statis' })
-  await core.scrollIntoViewIfNeeded()
-  await hydrated('StaticCoreButton')
-  await core.click()
+  const action = { name: /^Aktifkan inti sistem( statis)?$/ }
+  await page.getByRole('button', action).scrollIntoViewIfNeeded()
+  await page
+    .locator('astro-island:not([ssr])')
+    .getByRole('button', action)
+    .click()
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          JSON.parse(localStorage.getItem('fajardl.progress.v1') ?? '{}')
+            .earned,
+      ),
+    )
+    .toContain('core')
   await hydrated('GraphicsControl')
   await page.getByRole('button', { name: 'Sedang', exact: true }).click()
   const skills = page.locator('[data-module-id="sys-02"]')
