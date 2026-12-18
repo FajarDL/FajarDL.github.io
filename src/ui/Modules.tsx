@@ -10,6 +10,7 @@ import { activitySummary } from '../lib/adapters'
 import { useCatalog } from '../lib/catalog'
 import { badges, interactions } from '../lib/interactions'
 import { projectPath } from '../data/projects'
+import { qualityLabelId, useQualityState } from '../scene/quality'
 
 function formatWib(iso: string): string {
   try {
@@ -728,33 +729,17 @@ export function Terminal({ projects }: TerminalProps) {
 }
 
 export function GraphicsControl({ preferences }: { preferences: Preferences }) {
-  const [quality, setQuality] = useState(preferences.qualityRequested)
-  const [reduced, setReduced] = useState(false)
-
-  useEffect(() => {
-    const sync = () => setQuality(interactions.snapshot().quality)
-    sync()
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    setReduced(mq.matches)
-    const onChange = (e: MediaQueryListEvent) => setReduced(e.matches)
-    mq.addEventListener?.('change', onChange)
-    const unsub = interactions.subscribe(sync)
-    return () => {
-      mq.removeEventListener?.('change', onChange)
-      unsub()
-    }
-  }, [])
-
-  const effective =
-    reduced || quality === 'low' ? 'low' : quality === 'auto' ? 'high' : quality
+  const quality = useQualityState()
+  const requested = quality.requested ?? preferences.qualityRequested
+  const effectiveLabel = qualityLabelId(quality.effective)
 
   return (
     <div className="space-y-2 rounded-xl border border-[#ffcb70]/15 bg-[#0c0d1c]/75 px-3.5 py-2.5 text-xs text-[#c2c2d6]">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span>Kualitas grafis</span>
         <span className="font-mono text-[#ffcb70]">
-          Efektif: {effective}
-          {reduced ? ' (Minim Gerak)' : ''}
+          Efektif: {effectiveLabel}
+          {quality.reason ? ` (${quality.reason})` : ''}
         </span>
       </div>
       <div
@@ -773,13 +758,12 @@ export function GraphicsControl({ preferences }: { preferences: Preferences }) {
           <button
             key={val}
             type="button"
-            aria-pressed={quality === val}
+            aria-pressed={requested === val}
             onClick={() => {
               interactions.setQuality(val)
-              setQuality(val)
             }}
             className={`rounded-lg border px-2 py-1 font-mono text-[11px] transition ${
-              quality === val
+              requested === val
                 ? 'border-[#ffcb70] bg-[#ffcb70]/25 text-[#fff8e9]'
                 : 'border-[#ffcb70]/15 bg-[#13152a] text-[#c2c2d6]'
             }`}
@@ -794,21 +778,19 @@ export function GraphicsControl({ preferences }: { preferences: Preferences }) {
 
 export function LightweightCursor() {
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null)
-  const [enabled, setEnabled] = useState(false)
+  const [finePointer, setFinePointer] = useState(false)
+  const quality = useQualityState()
 
   useEffect(() => {
-    const check = () => {
-      const fine = window.matchMedia('(pointer: fine)').matches
-      const reduced = window.matchMedia(
-        '(prefers-reduced-motion: reduce)',
-      ).matches
-      const low = interactions.snapshot().quality === 'low'
-      setEnabled(fine && !reduced && !low)
-    }
-    check()
-    const unsub = interactions.subscribe(check)
-    return unsub
+    const mq = window.matchMedia('(pointer: fine)')
+    setFinePointer(mq.matches)
+    const onChange = (e: MediaQueryListEvent) => setFinePointer(e.matches)
+    mq.addEventListener?.('change', onChange)
+    return () => mq.removeEventListener?.('change', onChange)
   }, [])
+
+  const enabled =
+    finePointer && !quality.reducedMotion && quality.effective !== 'low'
 
   useEffect(() => {
     if (!enabled) {

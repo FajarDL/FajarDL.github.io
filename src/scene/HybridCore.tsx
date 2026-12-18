@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import * as THREE from 'three'
-import type { Quality } from '../contracts'
 import { interactions } from '../lib/interactions'
+import {
+  qualityLabelId,
+  reportMeasuredQuality,
+  reportWebglState,
+  useQualityState,
+} from './quality'
 
 function StaticCoreSvg({ pulsed }: { pulsed: boolean }) {
   return (
@@ -48,221 +52,277 @@ function StaticCoreSvg({ pulsed }: { pulsed: boolean }) {
 export function HybridCore() {
   const hostRef = useRef<HTMLDivElement | null>(null)
   const [pulseCount, setPulseCount] = useState(0)
-  const [requested, setRequested] = useState<'auto' | Quality>('auto')
-  const [effective, setEffective] = useState<Quality>('medium')
-  const [reducedMotion, setReducedMotion] = useState(false)
-  const [webglState, setWebglState] = useState<'ok' | 'unavailable' | 'lost'>(
-    'ok',
-  )
+  const [hydrated, setHydrated] = useState(false)
+  const [canvasReady, setCanvasReady] = useState(false)
   const pulseImpulseRef = useRef(0)
+  const scrollProgressRef = useRef(0)
+  const quality = useQualityState()
 
   useEffect(() => {
-    const sync = () => setRequested(interactions.snapshot().quality)
-    sync()
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    setReducedMotion(mq.matches)
-    const onMqChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches)
-    mq.addEventListener?.('change', onMqChange)
-    const unsub = interactions.subscribe(sync)
-    return () => {
-      mq.removeEventListener?.('change', onMqChange)
-      unsub()
+    setHydrated(true)
+    const onScrollProgress = (e: Event) => {
+      const detail = (e as CustomEvent<number>).detail
+      if (typeof detail === 'number') {
+        scrollProgressRef.current = detail
+      }
     }
+    window.addEventListener('fajardl:scroll-progress', onScrollProgress)
+    return () =>
+      window.removeEventListener('fajardl:scroll-progress', onScrollProgress)
   }, [])
 
-  useEffect(() => {
-    if (reducedMotion || requested === 'low') {
-      setEffective('low')
-      return
-    }
-    if (requested === 'high' || requested === 'medium') {
-      setEffective(requested)
-      return
-    }
-
-    // Mode Otomatis: mulai konservatif di medium lalu sesuaikan dari FPS nyata
-    setEffective('medium')
-    let frames = 0
-    let rafId = 0
-    const start = performance.now()
-
-    const measure = (now: number) => {
-      frames += 1
-      const elapsed = now - start
-      if (elapsed >= 900) {
-        const fps = (frames * 1000) / elapsed
-        setEffective(fps >= 48 ? 'high' : fps < 22 ? 'low' : 'medium')
-        return
-      }
-      rafId = requestAnimationFrame(measure)
-    }
-    rafId = requestAnimationFrame(measure)
-    return () => cancelAnimationFrame(rafId)
-  }, [requested, reducedMotion])
+  const shouldRun3D =
+    hydrated &&
+    quality.effective !== 'low' &&
+    !quality.reducedMotion &&
+    quality.webglState === 'ok'
 
   useEffect(() => {
     const host = hostRef.current
-    if (!host || effective === 'low' || reducedMotion) return
-
-    let renderer: THREE.WebGLRenderer | null = null
-    let rafId = 0
-    let visible = true
-
-    const geometries: THREE.BufferGeometry[] = []
-    const materials: THREE.Material[] = []
-
-    try {
-      renderer = new THREE.WebGLRenderer({
-        alpha: true,
-        antialias: effective === 'high',
-        powerPreference: 'low-power',
-      })
-    } catch {
-      setWebglState('unavailable')
+    if (!shouldRun3D || !host) {
+      setCanvasReady(false)
       return
     }
 
-    const canvas = renderer.domElement
-    const onContextLost = (e: Event) => {
-      e.preventDefault()
-      setWebglState('lost')
-    }
-    canvas.addEventListener('webglcontextlost', onContextLost, false)
+    let disposed = false
+    let rafId = 0
+    let inViewport = true
+    let tabVisible = !document.hidden
+    let cleanupThree: (() => void) | null = null
 
-    const width = Math.max(180, host.clientWidth || 220)
-    const height = 164
-    renderer.setPixelRatio(
-      Math.min(window.devicePixelRatio || 1, effective === 'high' ? 2 : 1.25),
-    )
-    renderer.setSize(width, height, false)
-    canvas.style.width = '100%'
-    canvas.style.height = `${height}px`
-    canvas.style.display = 'block'
-    host.replaceChildren(canvas)
+    import('three')
+      .then((THREE) => {
+        if (disposed || !hostRef.current) return
 
-    const scene = new THREE.Scene()
-    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100)
-    camera.position.z = 4.2
+        let renderer: InstanceType<typeof THREE.WebGLRenderer> | null = null
+        try {
+          renderer = new THREE.WebGLRenderer({
+            alpha: true,
+            antialias: quality.effective === 'high',
+            powerPreference: 'low-power',
+          })
+        } catch {
+          reportWebglState('unavailable')
+          return
+        }
 
-    const outerGeo = new THREE.IcosahedronGeometry(
-      1.15,
-      effective === 'high' ? 1 : 0,
-    )
-    const outerMat = new THREE.MeshBasicMaterial({
-      color: 0xffcb70,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.72,
-    })
-    const outerMesh = new THREE.Mesh(outerGeo, outerMat)
-    scene.add(outerMesh)
-    geometries.push(outerGeo)
-    materials.push(outerMat)
+        const geometries: InstanceType<typeof THREE.BufferGeometry>[] = []
+        const materials: InstanceType<typeof THREE.Material>[] = []
+        const canvas = renderer.domElement
 
-    const innerGeo = new THREE.OctahedronGeometry(0.55, 0)
-    const innerMat = new THREE.MeshBasicMaterial({
-      color: 0x22d3ee,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.85,
-    })
-    const innerMesh = new THREE.Mesh(innerGeo, innerMat)
-    scene.add(innerMesh)
-    geometries.push(innerGeo)
-    materials.push(innerMat)
+        const stopLoop = () => {
+          if (rafId) {
+            cancelAnimationFrame(rafId)
+            rafId = 0
+          }
+        }
 
-    const particleCount = effective === 'high' ? 80 : 28
-    const positions = new Float32Array(particleCount * 3)
-    for (let i = 0; i < particleCount; i++) {
-      const angle = (i / particleCount) * Math.PI * 2
-      const radius = 1.45 + (i % 5) * 0.12
-      positions[i * 3] = Math.cos(angle) * radius
-      positions[i * 3 + 1] = Math.sin(angle * 1.5) * 0.65
-      positions[i * 3 + 2] = Math.sin(angle) * radius * 0.6
-    }
-    const particleGeo = new THREE.BufferGeometry()
-    particleGeo.setAttribute(
-      'position',
-      new THREE.BufferAttribute(positions, 3),
-    )
-    const particleMat = new THREE.PointsMaterial({
-      color: 0xfff8e9,
-      size: effective === 'high' ? 0.045 : 0.04,
-      transparent: true,
-      opacity: 0.75,
-    })
-    const points = new THREE.Points(particleGeo, particleMat)
-    scene.add(points)
-    geometries.push(particleGeo)
-    materials.push(particleMat)
+        const releaseAll = () => {
+          stopLoop()
+          io?.disconnect()
+          document.removeEventListener('visibilitychange', onVisibility)
+          host.removeEventListener('pointermove', onPointerMove)
+          canvas.removeEventListener('webglcontextlost', onContextLost)
+          geometries.forEach((g) => g.dispose())
+          materials.forEach((m) => m.dispose())
+          renderer?.dispose()
+          renderer = null
+          host.replaceChildren()
+          setCanvasReady(false)
+        }
 
-    let pointerX = 0
-    let pointerY = 0
-    const onPointerMove = (e: PointerEvent) => {
-      const rect = host.getBoundingClientRect()
-      if (!rect.width || !rect.height) return
-      pointerX = ((e.clientX - rect.left) / rect.width - 0.5) * 0.5
-      pointerY = ((e.clientY - rect.top) / rect.height - 0.5) * 0.5
-    }
-    host.addEventListener('pointermove', onPointerMove, { passive: true })
+        const onContextLost = (e: Event) => {
+          e.preventDefault()
+          disposed = true
+          releaseAll()
+          reportWebglState('lost')
+        }
+        canvas.addEventListener('webglcontextlost', onContextLost, false)
 
-    const io =
-      typeof IntersectionObserver !== 'undefined'
-        ? new IntersectionObserver(
-            (entries) => {
-              visible = Boolean(entries[0]?.isIntersecting)
-            },
-            { threshold: 0.05 },
-          )
-        : null
-    io?.observe(host)
+        const width = Math.max(180, host.clientWidth || 220)
+        const height = 164
+        renderer.setPixelRatio(
+          Math.min(
+            window.devicePixelRatio || 1,
+            quality.effective === 'high' ? 2 : 1.25,
+          ),
+        )
+        renderer.setSize(width, height, false)
+        canvas.style.width = '100%'
+        canvas.style.height = `${height}px`
+        canvas.style.display = 'block'
+        host.replaceChildren(canvas)
+        setCanvasReady(true)
 
-    const onVisibility = () => {
-      visible = !document.hidden
-    }
-    document.addEventListener('visibilitychange', onVisibility)
+        const scene = new THREE.Scene()
+        const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100)
+        camera.position.z = 4.2
 
-    const animate = () => {
-      rafId = requestAnimationFrame(animate)
-      if (!visible || !renderer) return
+        const outerGeo = new THREE.IcosahedronGeometry(
+          1.15,
+          quality.effective === 'high' ? 1 : 0,
+        )
+        const outerMat = new THREE.MeshBasicMaterial({
+          color: 0xffcb70,
+          wireframe: true,
+          transparent: true,
+          opacity: 0.72,
+        })
+        const outerMesh = new THREE.Mesh(outerGeo, outerMat)
+        scene.add(outerMesh)
+        geometries.push(outerGeo)
+        materials.push(outerMat)
 
-      pulseImpulseRef.current *= 0.92
-      const scale = 1 + pulseImpulseRef.current * 0.18
-      outerMesh.scale.setScalar(scale)
-      outerMesh.rotation.y += 0.006 + pulseImpulseRef.current * 0.03
-      outerMesh.rotation.x += (pointerY - outerMesh.rotation.x) * 0.05
-      outerMesh.rotation.z += (pointerX - outerMesh.rotation.z) * 0.05
+        const innerGeo = new THREE.OctahedronGeometry(0.55, 0)
+        const innerMat = new THREE.MeshBasicMaterial({
+          color: 0x22d3ee,
+          wireframe: true,
+          transparent: true,
+          opacity: 0.85,
+        })
+        const innerMesh = new THREE.Mesh(innerGeo, innerMat)
+        scene.add(innerMesh)
+        geometries.push(innerGeo)
+        materials.push(innerMat)
 
-      innerMesh.rotation.y -= 0.01
-      innerMesh.rotation.x += 0.008
-      points.rotation.y += 0.003
+        const particleCount = quality.effective === 'high' ? 80 : 28
+        const positions = new Float32Array(particleCount * 3)
+        for (let i = 0; i < particleCount; i++) {
+          const angle = (i / particleCount) * Math.PI * 2
+          const radius = 1.45 + (i % 5) * 0.12
+          positions[i * 3] = Math.cos(angle) * radius
+          positions[i * 3 + 1] = Math.sin(angle * 1.5) * 0.65
+          positions[i * 3 + 2] = Math.sin(angle) * radius * 0.6
+        }
+        const particleGeo = new THREE.BufferGeometry()
+        particleGeo.setAttribute(
+          'position',
+          new THREE.BufferAttribute(positions, 3),
+        )
+        const particleMat = new THREE.PointsMaterial({
+          color: 0xfff8e9,
+          size: quality.effective === 'high' ? 0.045 : 0.04,
+          transparent: true,
+          opacity: 0.75,
+        })
+        const points = new THREE.Points(particleGeo, particleMat)
+        scene.add(points)
+        geometries.push(particleGeo)
+        materials.push(particleMat)
 
-      renderer.render(scene, camera)
-    }
-    rafId = requestAnimationFrame(animate)
+        let pointerX = 0
+        let pointerY = 0
+        const onPointerMove = (e: PointerEvent) => {
+          const rect = host.getBoundingClientRect()
+          if (!rect.width || !rect.height) return
+          pointerX = ((e.clientX - rect.left) / rect.width - 0.5) * 0.5
+          pointerY = ((e.clientY - rect.top) / rect.height - 0.5) * 0.5
+        }
+        host.addEventListener('pointermove', onPointerMove, { passive: true })
+
+        let frames = 0
+        let windowStart = performance.now()
+        let lowStreak = 0
+        let highStreak = 0
+
+        const renderFrame = (now: number) => {
+          if (disposed || !inViewport || !tabVisible || !renderer) {
+            rafId = 0
+            return
+          }
+
+          if (quality.requested === 'auto') {
+            frames += 1
+            const elapsed = now - windowStart
+            if (elapsed >= 900) {
+              const fps = (frames * 1000) / elapsed
+              frames = 0
+              windowStart = now
+              if (fps < 24) {
+                lowStreak += 1
+                highStreak = 0
+                if (lowStreak >= 1) {
+                  reportMeasuredQuality('low')
+                  rafId = 0
+                  return
+                }
+              } else if (fps >= 50) {
+                highStreak += 1
+                lowStreak = 0
+                if (highStreak >= 2 && quality.effective !== 'high') {
+                  reportMeasuredQuality('high')
+                }
+              } else {
+                lowStreak = 0
+                highStreak = 0
+              }
+            }
+          }
+
+          pulseImpulseRef.current *= 0.92
+          const scrollBoost = scrollProgressRef.current * 1.4
+          const scale = 1 + pulseImpulseRef.current * 0.18
+          outerMesh.scale.setScalar(scale)
+          outerMesh.rotation.y += 0.006 + pulseImpulseRef.current * 0.03
+          outerMesh.rotation.x +=
+            (pointerY + scrollBoost * 0.25 - outerMesh.rotation.x) * 0.05
+          outerMesh.rotation.z += (pointerX - outerMesh.rotation.z) * 0.05
+
+          innerMesh.rotation.y -= 0.01
+          innerMesh.rotation.x += 0.008
+          points.rotation.y += 0.003
+
+          renderer.render(scene, camera)
+          rafId = requestAnimationFrame(renderFrame)
+        }
+
+        const syncLoop = () => {
+          if (disposed || !renderer) return
+          if (inViewport && tabVisible) {
+            if (!rafId) {
+              frames = 0
+              windowStart = performance.now()
+              rafId = requestAnimationFrame(renderFrame)
+            }
+          } else {
+            stopLoop()
+          }
+        }
+
+        const io =
+          typeof IntersectionObserver !== 'undefined'
+            ? new IntersectionObserver(
+                (entries) => {
+                  inViewport = Boolean(entries[0]?.isIntersecting)
+                  syncLoop()
+                },
+                { threshold: 0.05 },
+              )
+            : null
+        io?.observe(host)
+
+        const onVisibility = () => {
+          tabVisible = !document.hidden
+          syncLoop()
+        }
+        document.addEventListener('visibilitychange', onVisibility)
+
+        syncLoop()
+        cleanupThree = releaseAll
+      })
+      .catch(() => {
+        reportWebglState('unavailable')
+      })
 
     return () => {
-      cancelAnimationFrame(rafId)
-      io?.disconnect()
-      document.removeEventListener('visibilitychange', onVisibility)
-      host.removeEventListener('pointermove', onPointerMove)
-      canvas.removeEventListener('webglcontextlost', onContextLost)
-      geometries.forEach((g) => g.dispose())
-      materials.forEach((m) => m.dispose())
-      renderer?.dispose()
-      host.replaceChildren()
+      disposed = true
+      cleanupThree?.()
     }
-  }, [effective, reducedMotion])
+  }, [shouldRun3D, quality.effective, quality.requested])
 
-  const fallbackActive =
-    effective === 'low' || reducedMotion || webglState !== 'ok'
-
-  const statusText =
-    webglState !== 'ok'
-      ? 'WebGL tidak tersedia — tampilan statis aktif'
-      : reducedMotion
-        ? 'Minim gerak aktif — tampilan statis'
-        : `Mode efektif: ${effective === 'high' ? 'Tinggi' : effective === 'medium' ? 'Sedang' : 'Rendah'}`
+  const statusText = quality.reason
+    ? `${quality.reason} · Mode efektif: ${qualityLabelId(quality.effective)}`
+    : `Mode efektif: ${qualityLabelId(quality.effective)}`
 
   return (
     <button
@@ -275,15 +335,12 @@ export function HybridCore() {
       className="group relative flex w-full flex-col items-center justify-center rounded-[18px] border border-[#fff8e9]/15 bg-[#0c0d1c]/80 p-4 text-center transition hover:border-[#ffcb70]/50"
       aria-label="Aktifkan inti sistem"
     >
-      {fallbackActive ? (
-        <StaticCoreSvg pulsed={pulseCount > 0} />
-      ) : (
-        <div
-          ref={hostRef}
-          className="h-[164px] w-full max-w-[260px]"
-          aria-hidden="true"
-        />
-      )}
+      {!canvasReady && <StaticCoreSvg pulsed={pulseCount > 0} />}
+      <div
+        ref={hostRef}
+        className={canvasReady ? 'h-[164px] w-full max-w-[260px]' : 'hidden'}
+        aria-hidden="true"
+      />
       <span className="mt-2 font-mono text-[11px] text-[#ffcb70]">
         {pulseCount > 0
           ? `Inti diaktifkan (${pulseCount}×) · ${statusText}`
