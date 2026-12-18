@@ -55,19 +55,28 @@ const { name, catalog, activity, preferences, visits } = Astro.props
 
     <MejaFajar projects={catalog.projects} client:load />
 
-    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-      <HybridCore client:visible />
-      <GraphicsControl preferences={preferences} client:load />
+    <div class="grid grid-cols-1 gap-4 border-t border-[#fff8e9]/10 pt-4 md:grid-cols-12 md:items-start">
+      <div class="md:col-span-5">
+        <HybridCore client:visible />
+      </div>
+      <div class="md:col-span-7">
+        <GraphicsControl preferences={preferences} client:load />
+      </div>
     </div>
   </section>
 
-  <section class="grid grid-cols-1 gap-5 md:grid-cols-12" aria-label="Profil">
-    <article
-      data-module-id="sys-01"
-      class="rounded-[20px] border border-[#fff8e9]/12 bg-[#13152a] p-5 sm:p-6 md:col-span-6"
-    >
-      <h2 class="mb-2 text-xl font-bold text-[#fff8e9]">Tentang Saya</h2>
-      <p class="text-sm leading-relaxed text-[#c2c2d6]">
+  <section
+    class="grid grid-cols-1 gap-8 border-t border-[#fff8e9]/12 pt-8 md:grid-cols-12"
+    aria-label="Profil"
+  >
+    <article data-module-id="sys-01" class="space-y-2.5 md:col-span-7">
+      <p class="font-mono text-[11px] tracking-wider text-[#ffcb70]/85 uppercase">
+        Profil singkat
+      </p>
+      <h2 class="text-2xl font-bold tracking-tight text-[#fff8e9]">
+        Tentang Saya
+      </h2>
+      <p class="max-w-2xl text-sm leading-relaxed text-[#c2c2d6] sm:text-base">
         Berawal dari rasa penasaran, saya senang mengeksplorasi teknologi baru,
         memahami cara kerjanya, dan mengubahnya menjadi sesuatu yang berguna.
         Belakangan ini, saya tertarik pada kecerdasan buatan dan keamanan siber.
@@ -76,9 +85,9 @@ const { name, catalog, activity, preferences, visits } = Astro.props
 
     <article
       data-module-id="sys-02"
-      class="rounded-[20px] border border-[#fff8e9]/12 bg-[#13152a] p-5 sm:p-6 md:col-span-6"
+      class="space-y-3 border-t border-[#fff8e9]/10 pt-5 md:col-span-5 md:border-t-0 md:border-l md:pt-0 md:pl-7"
     >
-      <h2 class="mb-3 text-xl font-bold text-[#fff8e9]">
+      <h2 class="text-lg font-bold tracking-tight text-[#fff8e9]">
         Keahlian &amp; Minat
       </h2>
       <SkillsPanel projects={catalog.projects} client:visible />
@@ -91,7 +100,7 @@ const { name, catalog, activity, preferences, visits } = Astro.props
     tabindex="-1"
     style="scroll-margin-top: 5rem"
     aria-label="Katalog Proyek dan Aktivitas"
-    class="space-y-5 rounded-[20px] border border-[#fff8e9]/12 bg-[#13152a] p-5 sm:p-7"
+    class="space-y-10 border-t border-[#fff8e9]/12 pt-8"
   >
     <ProjectCatalog catalog={catalog} client:load />
     <ActivityPanel activity={activity} client:visible />
@@ -100,7 +109,7 @@ const { name, catalog, activity, preferences, visits } = Astro.props
   <section
     data-module-id="sys-04"
     aria-label="Pencapaian Pengunjung"
-    class="rounded-[20px] border border-[#fff8e9]/12 bg-[#13152a] p-5 sm:p-7"
+    class="border-t border-[#fff8e9]/12 pt-7"
   >
     <AchievementsPanel client:load />
   </section>
@@ -108,7 +117,7 @@ const { name, catalog, activity, preferences, visits } = Astro.props
   <section
     data-module-id="sys-05"
     aria-label="Terminal Interaktif"
-    class="rounded-[20px] border border-[#fff8e9]/12 bg-[#13152a] p-5 sm:p-7"
+    class="border-t border-[#fff8e9]/12 pt-6"
   >
     <Terminal projects={catalog.projects} client:load />
   </section>
@@ -118,24 +127,30 @@ const { name, catalog, activity, preferences, visits } = Astro.props
 
   <footer
     data-module-id="sys-06"
-    class="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-[#fff8e9]/12 bg-[#13152a] px-6 py-4 text-sm text-[#c2c2d6]"
+    class="flex flex-wrap items-center justify-between gap-4 border-t border-[#fff8e9]/12 pt-6 pb-4 text-sm text-[#c2c2d6]"
   >
-    <div class="flex flex-wrap items-center gap-3">
+    <div class="flex flex-wrap items-center gap-4">
       <strong class="text-[#fff8e9]">Koneksi</strong>
-      <a href="https://github.com/FajarDL" target="_blank" rel="noreferrer">
+      <a
+        href="https://github.com/FajarDL"
+        target="_blank"
+        rel="noreferrer"
+        class="inline-flex min-h-[44px] items-center text-[#ffcb70] underline decoration-[#ffcb70]/35 underline-offset-4 hover:decoration-[#ffcb70]"
+      >
         GitHub
       </a>
-      <span>·</span>
+      <span aria-hidden="true">·</span>
       <a
         href="https://www.linkedin.com/in/fajar-daya-lutfiana-524550330/"
         target="_blank"
         rel="noreferrer"
+        class="inline-flex min-h-[44px] items-center text-[#ffcb70] underline decoration-[#ffcb70]/35 underline-offset-4 hover:decoration-[#ffcb70]"
       >
         LinkedIn
       </a>
     </div>
     {visits && (
-      <p class="font-mono text-xs">
+      <p class="font-mono text-xs text-[#c2c2d6]">
         Kunjungan · 7 hari terakhir — {visits.visits}
       </p>
     )}
