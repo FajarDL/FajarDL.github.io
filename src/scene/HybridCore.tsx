@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { interactions } from '../lib/interactions'
+import { createAuto3DCoordinator } from './autoPriority'
 import {
   canAttemptAutoRecovery,
+  getRecoveryFailures,
   markAutoStable,
   qualityLabelId,
   recordAutoDrop,
@@ -58,6 +60,7 @@ export function HybridCore() {
   const hostRef = useRef<HTMLDivElement | null>(null)
   const [pulseCount, setPulseCount] = useState(0)
   const [hydrated, setHydrated] = useState(false)
+  const [readyForAuto3D, setReadyForAuto3D] = useState(false)
   const [canvasReady, setCanvasReady] = useState(false)
   const pulseImpulseRef = useRef(0)
   const scrollProgressRef = useRef(0)
@@ -76,8 +79,127 @@ export function HybridCore() {
       window.removeEventListener('fajardl:scroll-progress', onScrollProgress)
   }, [])
 
+  useEffect(() => {
+    if (!hydrated) return
+    if (quality.requested !== 'auto') {
+      if (readyForAuto3D) setReadyForAuto3D(false)
+      return
+    }
+    if (readyForAuto3D || quality.reducedMotion) return
+    const stage = stageRef.current
+    if (!stage) return
+
+    const idleWin = window as Window & {
+      requestIdleCallback?: (
+        cb: () => void,
+        opts?: { timeout: number },
+      ) => number
+      cancelIdleCallback?: (id: number) => void
+    }
+
+    const events: Array<keyof WindowEventMap> = [
+      'pointerdown',
+      'keydown',
+      'scroll',
+      'touchstart',
+    ]
+
+    const isStageInViewport = () => {
+      const rect = stage.getBoundingClientRect()
+      return (
+        rect.width > 0 &&
+        rect.height > 0 &&
+        rect.bottom > 0 &&
+        rect.top < window.innerHeight
+      )
+    }
+
+    const isContentReady = () => {
+      const deskImg = document.querySelector<HTMLImageElement>(
+        'astro-island[component-export="MejaFajar"] img',
+      )
+      return (
+        document.readyState === 'complete' && (!deskImg || deskImg.complete)
+      )
+    }
+
+    let io: IntersectionObserver | null = null
+    let observerIntersecting =
+      typeof IntersectionObserver === 'undefined' ? true : isStageInViewport()
+
+    const coordinator = createAuto3DCoordinator({
+      isContentReady,
+      isStageVisible: () =>
+        io ? observerIntersecting && isStageInViewport() : isStageInViewport(),
+      schedule: (cb) => {
+        let idleId = 0
+        let timerId = 0
+        events.forEach((evt) =>
+          window.addEventListener(evt, cb, { once: true, passive: true }),
+        )
+        if (typeof idleWin.requestIdleCallback === 'function') {
+          idleId = idleWin.requestIdleCallback(cb, { timeout: 600 })
+        } else {
+          timerId = window.setTimeout(cb, 150)
+        }
+        return () => {
+          events.forEach((evt) => window.removeEventListener(evt, cb))
+          if (idleId && typeof idleWin.cancelIdleCallback === 'function') {
+            idleWin.cancelIdleCallback(idleId)
+          }
+          if (timerId) window.clearTimeout(timerId)
+        }
+      },
+      onActivate: () => {
+        io?.disconnect()
+        io = null
+        setReadyForAuto3D(true)
+      },
+    })
+
+    const syncContent = () => {
+      coordinator.setContentReady(isContentReady())
+    }
+
+    const deskImg = document.querySelector<HTMLImageElement>(
+      'astro-island[component-export="MejaFajar"] img',
+    )
+    if (document.readyState !== 'complete') {
+      window.addEventListener('load', syncContent, { once: true })
+    }
+    if (deskImg && !deskImg.complete) {
+      deskImg.addEventListener('load', syncContent, { once: true })
+      deskImg.addEventListener('error', syncContent, { once: true })
+    }
+
+    if (typeof IntersectionObserver !== 'undefined') {
+      io = new IntersectionObserver(
+        (entries) => {
+          const last = entries[entries.length - 1]
+          observerIntersecting = Boolean(last?.isIntersecting)
+          coordinator.setStageVisible(
+            observerIntersecting && isStageInViewport(),
+          )
+        },
+        { threshold: 0.05 },
+      )
+      io.observe(stage)
+    }
+
+    return () => {
+      window.removeEventListener('load', syncContent)
+      if (deskImg) {
+        deskImg.removeEventListener('load', syncContent)
+        deskImg.removeEventListener('error', syncContent)
+      }
+      io?.disconnect()
+      coordinator.dispose()
+    }
+  }, [hydrated, readyForAuto3D, quality.requested, quality.reducedMotion])
+
   const shouldRun3D =
     hydrated &&
+    (quality.requested !== 'auto' || readyForAuto3D) &&
     quality.effective !== 'low' &&
     !quality.reducedMotion &&
     quality.webglState === 'ok'
@@ -91,13 +213,15 @@ export function HybridCore() {
       quality.requested !== 'auto' ||
       quality.effective !== 'low' ||
       quality.reducedMotion ||
-      quality.webglState !== 'ok'
+      quality.webglState !== 'ok' ||
+      getRecoveryFailures() >= 2
     ) {
       return
     }
 
     let stopped = false
     let rafId = 0
+    let backoffTimer = 0
     let inViewport = true
     let tabVisible = !document.hidden
     let frames = 0
@@ -109,21 +233,28 @@ export function HybridCore() {
         cancelAnimationFrame(rafId)
         rafId = 0
       }
+      if (backoffTimer) {
+        window.clearTimeout(backoffTimer)
+        backoffTimer = 0
+      }
     }
 
     const probe = (now: number) => {
-      if (stopped || !inViewport || !tabVisible) {
+      if (stopped || !inViewport || !tabVisible || getRecoveryFailures() >= 2) {
         rafId = 0
         return
       }
       if (!canAttemptAutoRecovery(now)) {
-        if (rafId) {
-          // Wait until backoff window elapses before counting frames
-          frames = 0
-          windowStart = now
-          rafId = requestAnimationFrame(probe)
-          return
+        rafId = 0
+        frames = 0
+        windowStart = now
+        if (!backoffTimer) {
+          backoffTimer = window.setTimeout(() => {
+            backoffTimer = 0
+            sync()
+          }, 400)
         }
+        return
       }
       frames += 1
       const elapsed = now - windowStart
@@ -146,7 +277,10 @@ export function HybridCore() {
     }
 
     const sync = () => {
-      if (stopped) return
+      if (stopped || getRecoveryFailures() >= 2) {
+        stop()
+        return
+      }
       if (inViewport && tabVisible) {
         if (!rafId) {
           frames = 0
@@ -490,7 +624,10 @@ export function HybridCore() {
           }
         />
       </div>
-      <span className="mt-2 font-mono text-[11px] text-[#ffcb70]">
+      <span className="mt-2 font-mono text-[11px] font-semibold text-[#fff8e9]">
+        Aktifkan inti sistem
+      </span>
+      <span className="mt-0.5 font-mono text-[11px] text-[#ffcb70]">
         {pulseCount > 0
           ? `Inti diaktifkan (${pulseCount}×) · ${statusText}`
           : statusText}
