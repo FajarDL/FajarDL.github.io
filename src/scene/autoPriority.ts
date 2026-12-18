@@ -21,11 +21,14 @@ export function createAuto3DCoordinator(
   let contentReady = signals.isContentReady()
   let stageVisible = signals.isStageVisible()
   let cancelPending: (() => void) | null = null
+  let currentToken: symbol | null = null
 
   const clearPending = () => {
+    currentToken = null
     if (cancelPending) {
-      cancelPending()
+      const fn = cancelPending
       cancelPending = null
+      fn()
     }
   }
 
@@ -50,10 +53,18 @@ export function createAuto3DCoordinator(
       return
     }
     if (!cancelPending) {
-      cancelPending = signals.schedule(() => {
-        cancelPending = null
+      const token = Symbol('auto3d-schedule')
+      currentToken = token
+      const cleanup = signals.schedule(() => {
+        if (disposed || active || currentToken !== token) return
+        clearPending()
         tryActivate()
       })
+      if (disposed || active || currentToken !== token) {
+        cleanup()
+      } else {
+        cancelPending = cleanup
+      }
     }
   }
 

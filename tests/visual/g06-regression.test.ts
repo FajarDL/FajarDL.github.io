@@ -70,7 +70,7 @@ describe('G06 regression checks', () => {
     scheduledCbs[0]?.()
     expect(activatedCount).toBe(1)
     expect(coordinator.isActive()).toBe(true)
-    expect(cancelCount).toBe(0)
+    expect(cancelCount).toBe(1)
 
     coordinator.dispose()
   })
@@ -179,5 +179,47 @@ describe('G06 regression checks', () => {
     recordAutoDrop(44000)
     expect(getRecoveryFailures()).toBe(2)
     expect(canAttemptAutoRecovery(60000)).toBe(false)
+  })
+
+  it('G06 cleanup: releases all remaining listeners/timers on activation and repeated cycles without stale interference', () => {
+    let activeListeners = 0
+    let activeTimers = 0
+    const staleCallbacks: Array<() => void> = []
+
+    for (let cycle = 0; cycle < 5; cycle++) {
+      let activated = 0
+      const coordinator = createAuto3DCoordinator({
+        isContentReady: () => true,
+        isStageVisible: () => true,
+        schedule: (cb) => {
+          activeListeners += 4 // pointerdown, keydown, scroll, touchstart
+          activeTimers += 1
+          staleCallbacks.push(cb)
+          return () => {
+            activeListeners = Math.max(0, activeListeners - 4)
+            activeTimers = Math.max(0, activeTimers - 1)
+          }
+        },
+        onActivate: () => {
+          activated += 1
+        },
+      })
+
+      expect(activeListeners).toBe(4)
+      expect(activeTimers).toBe(1)
+
+      // Trigger one listener -> must clean up all other listeners and timer
+      staleCallbacks[cycle]?.()
+      expect(activated).toBe(1)
+      expect(activeListeners).toBe(0)
+      expect(activeTimers).toBe(0)
+
+      // Stale callback from earlier cycle cannot interfere
+      staleCallbacks[0]?.()
+      expect(activeListeners).toBe(0)
+      expect(activeTimers).toBe(0)
+
+      coordinator.dispose()
+    }
   })
 })
