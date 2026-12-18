@@ -28,21 +28,55 @@ test('pilihan meja tetap terlihat setelah ponsel diputar', async ({ page }) => {
     }
   }
 })
-for (const failure of [false, true]) {
-  test(
-    'urutan benda dan fokus keyboard ' +
-      (failure ? 'saat ilustrasi gagal' : 'saat ilustrasi tersedia'),
-    async ({ page }) => {
-      if (failure)
-        await page.route('**/meja-fajar.png', (route) =>
+
+const isDeskImage = (url: URL) =>
+  /^\/visual\/meja-fajar[-.\w]*\.(?:png|webp|avif)$/i.test(url.pathname)
+
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 1440, height: 900 },
+]) {
+  for (const failure of [false, true]) {
+    const state = failure ? 'gagal' : 'tersedia'
+    test(`Urutan dan fokus meja ${viewport.width}px saat ilustrasi ${state}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport)
+      const requests: string[] = []
+      page.on('request', (request) => {
+        if (
+          request.resourceType() === 'image' &&
+          isDeskImage(new URL(request.url()))
+        )
+          requests.push(request.url())
+      })
+      if (failure) {
+        // Blokir juga kandidat responsif dan PNG cadangan jika dicoba ulang.
+        await page.route(isDeskImage, (route) =>
           route.fulfill({ status: 404, body: '' }),
         )
+      }
       await page.goto('/')
       const desk = page.locator(
         'astro-island[component-export="MejaFajar"]:not([ssr])',
       )
-      if (failure)
-        await expect(desk.getByText(/Ilustrasi meja tidak dapat/)).toBeVisible()
+      const fallback = desk.getByText(/Ilustrasi meja tidak dapat/)
+      if (failure) {
+        await expect(fallback).toBeVisible()
+        expect(requests.length).toBeGreaterThan(0)
+      } else {
+        const image = desk.locator('img')
+        await expect(image).toBeVisible()
+        await expect
+          .poll(() =>
+            image.evaluate((img: HTMLImageElement) => img.naturalWidth),
+          )
+          .toBeGreaterThan(0)
+        await expect(fallback).toBeHidden()
+        expect(requests).toEqual([
+          await image.evaluate((img: HTMLImageElement) => img.currentSrc),
+        ])
+      }
       const active = desk.locator('button[aria-pressed=true]')
       await active.focus()
       for (const [key, slug] of [
@@ -59,9 +93,10 @@ for (const failure of [false, true]) {
         ).toHaveAttribute('href', '/projects/' + slug + '/')
         await expect(active).toBeFocused()
       }
-    },
-  )
+    })
+  }
 }
+
 test('tiga teknologi berbeda membuka satu lencana', async ({ page }) => {
   await page.goto('/')
   const skills = page.locator('[data-module-id="sys-02"]')
