@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { interactions } from '../lib/interactions'
 import {
   canAttemptAutoRecovery,
+  getRecoveryFailures,
   markAutoStable,
   qualityLabelId,
   recordAutoDrop,
@@ -58,6 +59,7 @@ export function HybridCore() {
   const hostRef = useRef<HTMLDivElement | null>(null)
   const [pulseCount, setPulseCount] = useState(0)
   const [hydrated, setHydrated] = useState(false)
+  const [readyForAuto3D, setReadyForAuto3D] = useState(false)
   const [canvasReady, setCanvasReady] = useState(false)
   const pulseImpulseRef = useRef(0)
   const scrollProgressRef = useRef(0)
@@ -76,8 +78,52 @@ export function HybridCore() {
       window.removeEventListener('fajardl:scroll-progress', onScrollProgress)
   }, [])
 
+  useEffect(() => {
+    if (!hydrated || readyForAuto3D) return
+    if (quality.requested !== 'auto') {
+      setReadyForAuto3D(true)
+      return
+    }
+    let cancelled = false
+    const activate = () => {
+      if (!cancelled) setReadyForAuto3D(true)
+    }
+    const events: Array<keyof WindowEventMap> = [
+      'pointerdown',
+      'keydown',
+      'scroll',
+      'touchstart',
+    ]
+    events.forEach((evt) =>
+      window.addEventListener(evt, activate, { once: true, passive: true }),
+    )
+    const idleWin = window as Window & {
+      requestIdleCallback?: (
+        cb: () => void,
+        opts?: { timeout: number },
+      ) => number
+      cancelIdleCallback?: (id: number) => void
+    }
+    let idleId = 0
+    let timerId = 0
+    if (typeof idleWin.requestIdleCallback === 'function') {
+      idleId = idleWin.requestIdleCallback(activate, { timeout: 2200 })
+    } else {
+      timerId = window.setTimeout(activate, 1800)
+    }
+    return () => {
+      cancelled = true
+      events.forEach((evt) => window.removeEventListener(evt, activate))
+      if (idleId && typeof idleWin.cancelIdleCallback === 'function') {
+        idleWin.cancelIdleCallback(idleId)
+      }
+      if (timerId) window.clearTimeout(timerId)
+    }
+  }, [hydrated, readyForAuto3D, quality.requested])
+
   const shouldRun3D =
     hydrated &&
+    (quality.requested !== 'auto' || readyForAuto3D) &&
     quality.effective !== 'low' &&
     !quality.reducedMotion &&
     quality.webglState === 'ok'
@@ -91,13 +137,15 @@ export function HybridCore() {
       quality.requested !== 'auto' ||
       quality.effective !== 'low' ||
       quality.reducedMotion ||
-      quality.webglState !== 'ok'
+      quality.webglState !== 'ok' ||
+      getRecoveryFailures() >= 2
     ) {
       return
     }
 
     let stopped = false
     let rafId = 0
+    let backoffTimer = 0
     let inViewport = true
     let tabVisible = !document.hidden
     let frames = 0
@@ -109,21 +157,28 @@ export function HybridCore() {
         cancelAnimationFrame(rafId)
         rafId = 0
       }
+      if (backoffTimer) {
+        window.clearTimeout(backoffTimer)
+        backoffTimer = 0
+      }
     }
 
     const probe = (now: number) => {
-      if (stopped || !inViewport || !tabVisible) {
+      if (stopped || !inViewport || !tabVisible || getRecoveryFailures() >= 2) {
         rafId = 0
         return
       }
       if (!canAttemptAutoRecovery(now)) {
-        if (rafId) {
-          // Wait until backoff window elapses before counting frames
-          frames = 0
-          windowStart = now
-          rafId = requestAnimationFrame(probe)
-          return
+        rafId = 0
+        frames = 0
+        windowStart = now
+        if (!backoffTimer) {
+          backoffTimer = window.setTimeout(() => {
+            backoffTimer = 0
+            sync()
+          }, 400)
         }
+        return
       }
       frames += 1
       const elapsed = now - windowStart
@@ -146,7 +201,10 @@ export function HybridCore() {
     }
 
     const sync = () => {
-      if (stopped) return
+      if (stopped || getRecoveryFailures() >= 2) {
+        stop()
+        return
+      }
       if (inViewport && tabVisible) {
         if (!rafId) {
           frames = 0
@@ -490,7 +548,10 @@ export function HybridCore() {
           }
         />
       </div>
-      <span className="mt-2 font-mono text-[11px] text-[#ffcb70]">
+      <span className="mt-2 font-mono text-[11px] font-semibold text-[#fff8e9]">
+        Aktifkan inti sistem
+      </span>
+      <span className="mt-0.5 font-mono text-[11px] text-[#ffcb70]">
         {pulseCount > 0
           ? `Inti diaktifkan (${pulseCount}×) · ${statusText}`
           : statusText}

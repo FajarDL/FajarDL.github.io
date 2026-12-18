@@ -55,7 +55,23 @@ export function ScrollEffects() {
         return
       }
 
-      const threshold = window.innerHeight * (0.35 + progress * 0.57)
+      const hashId = window.location.hash.replace(/^#/, '')
+      if (hashId) {
+        const target = sections.find((el) => el.id === hashId)
+        if (target) {
+          const rect = target.getBoundingClientRect()
+          if (rect.top >= -40 && rect.top <= 200) {
+            const id = target.dataset.moduleId
+            if (id) {
+              setActiveIds([id])
+              return
+            }
+          }
+        }
+      }
+
+      const threshold =
+        window.innerHeight * (0.28 + Math.pow(progress, 2) * 0.64)
       let activeTop = -Infinity
       let grouped: string[] = []
 

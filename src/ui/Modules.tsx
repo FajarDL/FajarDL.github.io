@@ -427,7 +427,7 @@ export function ActivityPanel({ activity }: { activity: Activity }) {
                   href={repo.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-[#ffcb70]"
+                  className="inline-flex min-h-[44px] items-center text-[#ffcb70]"
                 >
                   {repo.title}
                 </a>
@@ -642,7 +642,10 @@ export function Terminal({ projects }: TerminalProps) {
         >
           <span aria-hidden="true">&gt;_</span>
           <span>Buka terminal</span>
-          <span className="hidden rounded bg-white/5 px-1.5 py-0.5 text-[10px] text-[#c2c2d6] sm:inline">
+          <span
+            aria-hidden="true"
+            className="hidden rounded bg-white/5 px-1.5 py-0.5 text-[10px] text-[#c2c2d6] sm:inline"
+          >
             Alt+Shift+T
           </span>
         </button>

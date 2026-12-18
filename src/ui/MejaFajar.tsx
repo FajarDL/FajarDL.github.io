@@ -181,18 +181,36 @@ export function MejaFajar({ projects }: { projects: Project[] }) {
             className="relative w-full overflow-x-auto rounded-[14px]"
           >
             <div className="relative aspect-[1983/793] min-w-[560px] w-full sm:min-w-0">
-              <img
-                ref={imgRef}
-                src="/visual/meja-fajar.png"
-                alt="Meja kerja Fajar saat senja dengan buku, monitor, kalender, dan headphone"
-                width={1983}
-                height={793}
-                onError={() => setImgError(true)}
-                className="block h-full w-full object-cover"
-              />
+              <picture>
+                <source
+                  type="image/avif"
+                  srcSet="/visual/meja-fajar-560.avif 560w, /visual/meja-fajar-1120.avif 1120w, /visual/meja-fajar-1983.avif 1983w"
+                  sizes="(max-width: 639px) 560px, (max-width: 1152px) 92vw, 1104px"
+                />
+                <source
+                  type="image/webp"
+                  srcSet="/visual/meja-fajar-560.webp 560w, /visual/meja-fajar-1120.webp 1120w, /visual/meja-fajar-1983.webp 1983w"
+                  sizes="(max-width: 639px) 560px, (max-width: 1152px) 92vw, 1104px"
+                />
+                <img
+                  ref={imgRef}
+                  src="/visual/meja-fajar.png"
+                  alt="Meja kerja Fajar saat senja dengan buku, monitor, kalender, dan headphone"
+                  width={1983}
+                  height={793}
+                  decoding="async"
+                  fetchPriority="high"
+                  onError={() => setImgError(true)}
+                  className="block h-full w-full object-cover"
+                />
+              </picture>
               <div role="group" aria-label="Benda interaktif di meja">
                 {availableItems.map((item, idx) => {
                   const selected = item.slug === activeEntry.slug
+                  const accessibleName =
+                    item.shortLabel === item.project.title
+                      ? `${item.objectName}: ${item.project.title}`
+                      : `${item.objectName}: ${item.shortLabel} (${item.project.title})`
                   return (
                     <button
                       key={item.slug}
@@ -202,7 +220,7 @@ export function MejaFajar({ projects }: { projects: Project[] }) {
                       type="button"
                       tabIndex={selected ? 0 : -1}
                       aria-pressed={selected}
-                      aria-label={`${item.objectName}: ${item.project.title}`}
+                      aria-label={accessibleName}
                       onClick={() => setActiveSlug(item.slug)}
                       onKeyDown={(e) => handleItemKeyDown(e, idx)}
                       style={{
