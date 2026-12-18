@@ -10,7 +10,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "test": "vitest run tests/unit",
+    "test": "vitest run tests/unit tests/visual",
     "format": "prettier --write src tests astro.config.mjs playwright.config.ts",
     "lint": "prettier --check src tests astro.config.mjs playwright.config.ts",
     "verify": "npm run check && npm run lint && npm test && npm run build",
