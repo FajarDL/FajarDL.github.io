@@ -84,19 +84,16 @@ export function HybridCore() {
       setReadyForAuto3D(true)
       return
     }
+    const stage = stageRef.current
+    if (!stage) return
+
     let cancelled = false
-    const activate = () => {
-      if (!cancelled) setReadyForAuto3D(true)
-    }
-    const events: Array<keyof WindowEventMap> = [
-      'pointerdown',
-      'keydown',
-      'scroll',
-      'touchstart',
-    ]
-    events.forEach((evt) =>
-      window.addEventListener(evt, activate, { once: true, passive: true }),
-    )
+    let contentReady = false
+    let coreVisible = typeof IntersectionObserver === 'undefined'
+    let idleId = 0
+    let timerId = 0
+    let listenersAttached = false
+
     const idleWin = window as Window & {
       requestIdleCallback?: (
         cb: () => void,
@@ -104,16 +101,86 @@ export function HybridCore() {
       ) => number
       cancelIdleCallback?: (id: number) => void
     }
-    let idleId = 0
-    let timerId = 0
-    if (typeof idleWin.requestIdleCallback === 'function') {
-      idleId = idleWin.requestIdleCallback(activate, { timeout: 2200 })
-    } else {
-      timerId = window.setTimeout(activate, 1800)
+
+    const activate = () => {
+      if (!cancelled) setReadyForAuto3D(true)
     }
+
+    const events: Array<keyof WindowEventMap> = [
+      'pointerdown',
+      'keydown',
+      'scroll',
+      'touchstart',
+    ]
+
+    const trySchedule = () => {
+      if (cancelled || !contentReady || !coreVisible || listenersAttached) {
+        return
+      }
+      listenersAttached = true
+      events.forEach((evt) =>
+        window.addEventListener(evt, activate, { once: true, passive: true }),
+      )
+      if (typeof idleWin.requestIdleCallback === 'function') {
+        idleId = idleWin.requestIdleCallback(activate, { timeout: 600 })
+      } else {
+        timerId = window.setTimeout(activate, 150)
+      }
+    }
+
+    const checkContentReady = () => {
+      const deskImg = document.querySelector<HTMLImageElement>(
+        'astro-island[component-export="MejaFajar"] img',
+      )
+      const docReady = document.readyState === 'complete'
+      const imgSettled = !deskImg || deskImg.complete
+      if (docReady && imgSettled) {
+        contentReady = true
+        trySchedule()
+      }
+      return { deskImg, docReady, imgSettled }
+    }
+
+    const { deskImg, docReady, imgSettled } = checkContentReady()
+    const onLoadOrError = () => {
+      checkContentReady()
+    }
+    if (!docReady) {
+      window.addEventListener('load', onLoadOrError, { once: true })
+    }
+    if (deskImg && !imgSettled) {
+      deskImg.addEventListener('load', onLoadOrError, { once: true })
+      deskImg.addEventListener('error', onLoadOrError, { once: true })
+    }
+
+    let io: IntersectionObserver | null = null
+    if (!coreVisible) {
+      io = new IntersectionObserver(
+        (entries) => {
+          const last = entries[entries.length - 1]
+          if (last?.isIntersecting) {
+            coreVisible = true
+            io?.disconnect()
+            io = null
+            trySchedule()
+          }
+        },
+        { threshold: 0.05 },
+      )
+      io.observe(stage)
+    }
+
     return () => {
       cancelled = true
-      events.forEach((evt) => window.removeEventListener(evt, activate))
+      window.removeEventListener('load', onLoadOrError)
+      if (deskImg) {
+        deskImg.removeEventListener('load', onLoadOrError)
+        deskImg.removeEventListener('error', onLoadOrError)
+      }
+      io?.disconnect()
+      if (listenersAttached) {
+        events.forEach((evt) => window.removeEventListener(evt, activate))
+      }
       if (idleId && typeof idleWin.cancelIdleCallback === 'function') {
         idleWin.cancelIdleCallback(idleId)
       }

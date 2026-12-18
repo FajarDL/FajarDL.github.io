@@ -10,7 +10,11 @@ import { activitySummary } from '../lib/adapters'
 import { useCatalog } from '../lib/catalog'
 import { badges, interactions } from '../lib/interactions'
 import { projectPath } from '../data/projects'
-import { qualityLabelId, useQualityState } from '../scene/quality'
+import {
+  qualityLabelId,
+  resetAutoRecovery,
+  useQualityState,
+} from '../scene/quality'
 
 function formatWib(iso: string): string {
   try {
@@ -763,6 +767,9 @@ export function GraphicsControl({ preferences }: { preferences: Preferences }) {
             type="button"
             aria-pressed={requested === val}
             onClick={() => {
+              if (val === 'auto') {
+                resetAutoRecovery()
+              }
               interactions.setQuality(val)
             }}
             className={`rounded-lg border px-2 py-1 font-mono text-[11px] transition ${

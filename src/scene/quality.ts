@@ -165,6 +165,15 @@ export function markAutoStable() {
   recoveryFailures = 0
 }
 
+export function resetAutoRecovery() {
+  measuredQuality = 'medium'
+  recoveryFailures = 0
+  lastAutoDropAt = 0
+  lastAutoRecoverAt = 0
+  lastRequested = 'auto'
+  notify()
+}
+
 export function canAttemptAutoRecovery(now: number = Date.now()): boolean {
   if (recoveryFailures >= MAX_RECOVERY_ATTEMPTS) return false
   const waitMs =
