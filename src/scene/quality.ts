@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useSyncExternalStore } from 'react'
 import type { Quality } from '../contracts'
 import { interactions } from '../lib/interactions'
 
@@ -17,8 +17,18 @@ export interface QualityState {
   reason: FallbackReason
 }
 
+const SERVER_SNAPSHOT: QualityState = {
+  requested: 'auto',
+  effective: 'medium',
+  reducedMotion: false,
+  webglState: 'ok',
+  reason: null,
+}
+
 let measuredQuality: Quality = 'medium'
+let lastRequested: 'auto' | Quality | null = null
 let webglState: 'ok' | 'unavailable' | 'lost' = 'ok'
+let cachedState: QualityState = SERVER_SNAPSHOT
 const listeners = new Set<() => void>()
 let initialized = false
 
@@ -27,9 +37,9 @@ function readReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
-export function getQualityState(): QualityState {
-  const requested =
-    typeof window === 'undefined' ? 'auto' : interactions.snapshot().quality
+function computeQualityState(): QualityState {
+  if (typeof window === 'undefined') return SERVER_SNAPSHOT
+  const requested = interactions.snapshot().quality
   const reducedMotion = readReducedMotion()
 
   if (reducedMotion) {
@@ -71,13 +81,40 @@ export function getQualityState(): QualityState {
   }
 }
 
+function statesEqual(a: QualityState, b: QualityState): boolean {
+  return (
+    a.requested === b.requested &&
+    a.effective === b.effective &&
+    a.reducedMotion === b.reducedMotion &&
+    a.webglState === b.webglState &&
+    a.reason === b.reason
+  )
+}
+
+export function getQualityState(): QualityState {
+  const next = computeQualityState()
+  if (!statesEqual(cachedState, next)) {
+    cachedState = next
+  }
+  return cachedState
+}
+
 function notify() {
+  if (typeof window !== 'undefined') {
+    const req = interactions.snapshot().quality
+    if (lastRequested !== null && lastRequested !== req && req === 'auto') {
+      measuredQuality = 'medium'
+    }
+    lastRequested = req
+  }
+  getQualityState()
   listeners.forEach((fn) => fn())
 }
 
 function ensureInit() {
   if (initialized || typeof window === 'undefined') return
   initialized = true
+  lastRequested = interactions.snapshot().quality
   interactions.subscribe(notify)
   const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
   mq.addEventListener?.('change', notify)
@@ -105,18 +142,21 @@ export function reportWebglState(next: 'ok' | 'unavailable' | 'lost') {
   }
 }
 
+export function resetQualityMeasurementForTest() {
+  measuredQuality = 'medium'
+  lastRequested = null
+  webglState = 'ok'
+  cachedState = SERVER_SNAPSHOT
+}
+
 export function qualityLabelId(q: Quality): string {
   return q === 'high' ? 'Tinggi' : q === 'medium' ? 'Sedang' : 'Rendah'
 }
 
 export function useQualityState(): QualityState {
-  const [state, setState] = useState<QualityState>(() => getQualityState())
-
-  useEffect(() => {
-    const sync = () => setState(getQualityState())
-    sync()
-    return subscribeQuality(sync)
-  }, [])
-
-  return state
+  return useSyncExternalStore(
+    subscribeQuality,
+    getQualityState,
+    () => SERVER_SNAPSHOT,
+  )
 }

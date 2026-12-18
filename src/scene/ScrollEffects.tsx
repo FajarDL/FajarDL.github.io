@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { interactions } from '../lib/interactions'
@@ -18,11 +18,18 @@ export function ScrollEffects() {
   const [scanActive, setScanActive] = useState(false)
   const [activeId, setActiveId] = useState('sys-00')
   const [introCue, setIntroCue] = useState(false)
+  const introPlayedRef = useRef(false)
   const quality = useQualityState()
   const isLow = quality.effective === 'low' || quality.reducedMotion
 
   useEffect(() => {
-    if (isLow || !interactions.firstVisit) return
+    if (isLow) {
+      setIntroCue(false)
+      introPlayedRef.current = true
+      return
+    }
+    if (introPlayedRef.current || !interactions.firstVisit) return
+    introPlayedRef.current = true
     setIntroCue(true)
     const timer = setTimeout(() => setIntroCue(false), 1500)
     return () => clearTimeout(timer)
@@ -34,33 +41,39 @@ export function ScrollEffects() {
     )
     if (sections.length === 0) return
 
-    const io =
-      typeof IntersectionObserver !== 'undefined'
-        ? new IntersectionObserver(
-            (entries) => {
-              const visible = entries.find((e) => e.isIntersecting)
-              const id = (visible?.target as HTMLElement | undefined)?.dataset
-                .moduleId
-              if (id) setActiveId(id)
-            },
-            { rootMargin: '-25% 0px -55% 0px', threshold: 0.01 },
-          )
-        : null
-    sections.forEach((el) => io?.observe(el))
-
-    const onScroll = () => {
+    const updateProgress = () => {
       const doc = document.documentElement
       const max = Math.max(1, doc.scrollHeight - window.innerHeight)
       const progress = Math.min(1, Math.max(0, window.scrollY / max))
       window.dispatchEvent(
         new CustomEvent('fajardl:scroll-progress', { detail: progress }),
       )
+
+      if (window.scrollY + window.innerHeight >= doc.scrollHeight - 24) {
+        const lastId = sections[sections.length - 1]?.dataset.moduleId
+        if (lastId) setActiveId(lastId)
+        return
+      }
+
+      const threshold = window.innerHeight * 0.45
+      let current = sections[0]?.dataset.moduleId ?? 'sys-00'
+      for (const el of sections) {
+        const rect = el.getBoundingClientRect()
+        if (rect.bottom > 0 && rect.top <= threshold) {
+          const id = el.dataset.moduleId
+          if (id) current = id
+        }
+      }
+      setActiveId(current)
     }
-    window.addEventListener('scroll', onScroll, { passive: true })
+
+    updateProgress()
+    window.addEventListener('scroll', updateProgress, { passive: true })
+    window.addEventListener('resize', updateProgress, { passive: true })
 
     return () => {
-      io?.disconnect()
-      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('scroll', updateProgress)
+      window.removeEventListener('resize', updateProgress)
     }
   }, [])
 
@@ -117,7 +130,7 @@ export function ScrollEffects() {
 
   return (
     <>
-      {introCue && (
+      {introCue && !isLow && (
         <div
           aria-hidden="true"
           className="pointer-events-none fixed inset-x-0 top-0 z-40 h-0.5 animate-pulse bg-[#ffcb70]/70"
@@ -133,6 +146,7 @@ export function ScrollEffects() {
 
       <div
         aria-hidden="true"
+        data-active-module={activeId}
         className="pointer-events-none fixed top-1/2 right-3 z-20 hidden -translate-y-1/2 flex-col items-center gap-2 rounded-full border border-[#fff8e9]/10 bg-[#0c0d1c]/70 px-1.5 py-2.5 backdrop-blur-sm xl:flex"
       >
         {MODULES.map((m) => {
@@ -141,6 +155,8 @@ export function ScrollEffects() {
             <span
               key={m.id}
               title={m.label}
+              data-progress-id={m.id}
+              data-active={active ? 'true' : 'false'}
               className={`block rounded-full transition-all ${
                 active
                   ? 'h-4 w-1.5 bg-[#ffcb70]'

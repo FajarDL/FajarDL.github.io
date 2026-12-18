@@ -50,6 +50,7 @@ function StaticCoreSvg({ pulsed }: { pulsed: boolean }) {
 }
 
 export function HybridCore() {
+  const stageRef = useRef<HTMLDivElement | null>(null)
   const hostRef = useRef<HTMLDivElement | null>(null)
   const [pulseCount, setPulseCount] = useState(0)
   const [hydrated, setHydrated] = useState(false)
@@ -77,9 +78,113 @@ export function HybridCore() {
     !quality.reducedMotion &&
     quality.webglState === 'ok'
 
+  // Recovery probe when Auto dropped to Rendah due to temporary slowdown
   useEffect(() => {
+    const stage = stageRef.current
+    if (
+      !hydrated ||
+      !stage ||
+      quality.requested !== 'auto' ||
+      quality.effective !== 'low' ||
+      quality.reducedMotion ||
+      quality.webglState !== 'ok'
+    ) {
+      return
+    }
+
+    let stopped = false
+    let rafId = 0
+    let inViewport = true
+    let tabVisible = !document.hidden
+    let frames = 0
+    let windowStart = performance.now()
+    let goodStreak = 0
+
+    const stop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId)
+        rafId = 0
+      }
+    }
+
+    const probe = (now: number) => {
+      if (stopped || !inViewport || !tabVisible) {
+        rafId = 0
+        return
+      }
+      frames += 1
+      const elapsed = now - windowStart
+      if (elapsed >= 800) {
+        const fps = (frames * 1000) / elapsed
+        frames = 0
+        windowStart = now
+        if (fps >= 42) {
+          goodStreak += 1
+          if (goodStreak >= 2) {
+            reportMeasuredQuality('medium')
+            rafId = 0
+            return
+          }
+        } else {
+          goodStreak = 0
+        }
+      }
+      rafId = requestAnimationFrame(probe)
+    }
+
+    const sync = () => {
+      if (stopped) return
+      if (inViewport && tabVisible) {
+        if (!rafId) {
+          frames = 0
+          windowStart = performance.now()
+          rafId = requestAnimationFrame(probe)
+        }
+      } else {
+        stop()
+      }
+    }
+
+    const io =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            (entries) => {
+              const last = entries[entries.length - 1]
+              if (last) {
+                inViewport = last.isIntersecting
+                sync()
+              }
+            },
+            { threshold: 0.05 },
+          )
+        : null
+    io?.observe(stage)
+
+    const onVisibility = () => {
+      tabVisible = !document.hidden
+      sync()
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+
+    sync()
+    return () => {
+      stopped = true
+      stop()
+      io?.disconnect()
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
+  }, [
+    hydrated,
+    quality.requested,
+    quality.effective,
+    quality.reducedMotion,
+    quality.webglState,
+  ])
+
+  useEffect(() => {
+    const stage = stageRef.current
     const host = hostRef.current
-    if (!shouldRun3D || !host) {
+    if (!shouldRun3D || !stage || !host) {
       setCanvasReady(false)
       return
     }
@@ -92,7 +197,7 @@ export function HybridCore() {
 
     import('three')
       .then((THREE) => {
-        if (disposed || !hostRef.current) return
+        if (disposed || !stageRef.current || !hostRef.current) return
 
         let renderer: InstanceType<typeof THREE.WebGLRenderer> | null = null
         try {
@@ -117,30 +222,8 @@ export function HybridCore() {
           }
         }
 
-        const releaseAll = () => {
-          stopLoop()
-          io?.disconnect()
-          document.removeEventListener('visibilitychange', onVisibility)
-          host.removeEventListener('pointermove', onPointerMove)
-          canvas.removeEventListener('webglcontextlost', onContextLost)
-          geometries.forEach((g) => g.dispose())
-          materials.forEach((m) => m.dispose())
-          renderer?.dispose()
-          renderer = null
-          host.replaceChildren()
-          setCanvasReady(false)
-        }
-
-        const onContextLost = (e: Event) => {
-          e.preventDefault()
-          disposed = true
-          releaseAll()
-          reportWebglState('lost')
-        }
-        canvas.addEventListener('webglcontextlost', onContextLost, false)
-
-        const width = Math.max(180, host.clientWidth || 220)
-        const height = 164
+        const width = Math.max(180, stage.clientWidth || 260)
+        const height = stage.clientHeight || 164
         renderer.setPixelRatio(
           Math.min(
             window.devicePixelRatio || 1,
@@ -149,7 +232,7 @@ export function HybridCore() {
         )
         renderer.setSize(width, height, false)
         canvas.style.width = '100%'
-        canvas.style.height = `${height}px`
+        canvas.style.height = '100%'
         canvas.style.display = 'block'
         host.replaceChildren(canvas)
         setCanvasReady(true)
@@ -213,12 +296,12 @@ export function HybridCore() {
         let pointerX = 0
         let pointerY = 0
         const onPointerMove = (e: PointerEvent) => {
-          const rect = host.getBoundingClientRect()
+          const rect = stage.getBoundingClientRect()
           if (!rect.width || !rect.height) return
           pointerX = ((e.clientX - rect.left) / rect.width - 0.5) * 0.5
           pointerY = ((e.clientY - rect.top) / rect.height - 0.5) * 0.5
         }
-        host.addEventListener('pointermove', onPointerMove, { passive: true })
+        stage.addEventListener('pointermove', onPointerMove, { passive: true })
 
         let frames = 0
         let windowStart = performance.now()
@@ -289,23 +372,62 @@ export function HybridCore() {
           }
         }
 
+        const ro =
+          typeof ResizeObserver !== 'undefined'
+            ? new ResizeObserver(() => {
+                if (disposed || !renderer) return
+                const nextW = Math.max(180, stage.clientWidth || 260)
+                const nextH = stage.clientHeight || 164
+                renderer.setSize(nextW, nextH, false)
+                camera.aspect = nextW / nextH
+                camera.updateProjectionMatrix()
+              })
+            : null
+        ro?.observe(stage)
+
         const io =
           typeof IntersectionObserver !== 'undefined'
             ? new IntersectionObserver(
                 (entries) => {
-                  inViewport = Boolean(entries[0]?.isIntersecting)
-                  syncLoop()
+                  const last = entries[entries.length - 1]
+                  if (last) {
+                    inViewport = last.isIntersecting
+                    syncLoop()
+                  }
                 },
                 { threshold: 0.05 },
               )
             : null
-        io?.observe(host)
+        io?.observe(stage)
 
         const onVisibility = () => {
           tabVisible = !document.hidden
           syncLoop()
         }
         document.addEventListener('visibilitychange', onVisibility)
+
+        const releaseAll = () => {
+          stopLoop()
+          ro?.disconnect()
+          io?.disconnect()
+          document.removeEventListener('visibilitychange', onVisibility)
+          stage.removeEventListener('pointermove', onPointerMove)
+          canvas.removeEventListener('webglcontextlost', onContextLost)
+          geometries.forEach((g) => g.dispose())
+          materials.forEach((m) => m.dispose())
+          renderer?.dispose()
+          renderer = null
+          host.replaceChildren()
+          setCanvasReady(false)
+        }
+
+        const onContextLost = (e: Event) => {
+          e.preventDefault()
+          disposed = true
+          releaseAll()
+          reportWebglState('lost')
+        }
+        canvas.addEventListener('webglcontextlost', onContextLost, false)
 
         syncLoop()
         cleanupThree = releaseAll
@@ -335,12 +457,19 @@ export function HybridCore() {
       className="group relative flex w-full flex-col items-center justify-center rounded-[18px] border border-[#fff8e9]/15 bg-[#0c0d1c]/80 p-4 text-center transition hover:border-[#ffcb70]/50"
       aria-label="Aktifkan inti sistem"
     >
-      {!canvasReady && <StaticCoreSvg pulsed={pulseCount > 0} />}
       <div
-        ref={hostRef}
-        className={canvasReady ? 'h-[164px] w-full max-w-[260px]' : 'hidden'}
+        ref={stageRef}
+        className="relative grid h-[164px] w-full max-w-[260px] place-items-center"
         aria-hidden="true"
-      />
+      >
+        {!canvasReady && <StaticCoreSvg pulsed={pulseCount > 0} />}
+        <div
+          ref={hostRef}
+          className={
+            canvasReady ? 'absolute inset-0' : 'pointer-events-none sr-only'
+          }
+        />
+      </div>
       <span className="mt-2 font-mono text-[11px] text-[#ffcb70]">
         {pulseCount > 0
           ? `Inti diaktifkan (${pulseCount}×) · ${statusText}`
