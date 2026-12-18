@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { interactions } from '../lib/interactions'
+import { createAuto3DCoordinator } from './autoPriority'
 import {
   canAttemptAutoRecovery,
   getRecoveryFailures,
@@ -79,20 +80,14 @@ export function HybridCore() {
   }, [])
 
   useEffect(() => {
-    if (!hydrated || readyForAuto3D) return
+    if (!hydrated) return
     if (quality.requested !== 'auto') {
-      setReadyForAuto3D(true)
+      if (readyForAuto3D) setReadyForAuto3D(false)
       return
     }
+    if (readyForAuto3D || quality.reducedMotion) return
     const stage = stageRef.current
     if (!stage) return
-
-    let cancelled = false
-    let contentReady = false
-    let coreVisible = typeof IntersectionObserver === 'undefined'
-    let idleId = 0
-    let timerId = 0
-    let listenersAttached = false
 
     const idleWin = window as Window & {
       requestIdleCallback?: (
@@ -102,10 +97,6 @@ export function HybridCore() {
       cancelIdleCallback?: (id: number) => void
     }
 
-    const activate = () => {
-      if (!cancelled) setReadyForAuto3D(true)
-    }
-
     const events: Array<keyof WindowEventMap> = [
       'pointerdown',
       'keydown',
@@ -113,57 +104,82 @@ export function HybridCore() {
       'touchstart',
     ]
 
-    const trySchedule = () => {
-      if (cancelled || !contentReady || !coreVisible || listenersAttached) {
-        return
-      }
-      listenersAttached = true
-      events.forEach((evt) =>
-        window.addEventListener(evt, activate, { once: true, passive: true }),
+    const isStageInViewport = () => {
+      const rect = stage.getBoundingClientRect()
+      return (
+        rect.width > 0 &&
+        rect.height > 0 &&
+        rect.bottom > 0 &&
+        rect.top < window.innerHeight
       )
-      if (typeof idleWin.requestIdleCallback === 'function') {
-        idleId = idleWin.requestIdleCallback(activate, { timeout: 600 })
-      } else {
-        timerId = window.setTimeout(activate, 150)
-      }
     }
 
-    const checkContentReady = () => {
+    const isContentReady = () => {
       const deskImg = document.querySelector<HTMLImageElement>(
         'astro-island[component-export="MejaFajar"] img',
       )
-      const docReady = document.readyState === 'complete'
-      const imgSettled = !deskImg || deskImg.complete
-      if (docReady && imgSettled) {
-        contentReady = true
-        trySchedule()
-      }
-      return { deskImg, docReady, imgSettled }
-    }
-
-    const { deskImg, docReady, imgSettled } = checkContentReady()
-    const onLoadOrError = () => {
-      checkContentReady()
-    }
-    if (!docReady) {
-      window.addEventListener('load', onLoadOrError, { once: true })
-    }
-    if (deskImg && !imgSettled) {
-      deskImg.addEventListener('load', onLoadOrError, { once: true })
-      deskImg.addEventListener('error', onLoadOrError, { once: true })
+      return (
+        document.readyState === 'complete' && (!deskImg || deskImg.complete)
+      )
     }
 
     let io: IntersectionObserver | null = null
-    if (!coreVisible) {
+    let observerIntersecting =
+      typeof IntersectionObserver === 'undefined' ? true : isStageInViewport()
+
+    const coordinator = createAuto3DCoordinator({
+      isContentReady,
+      isStageVisible: () =>
+        io ? observerIntersecting && isStageInViewport() : isStageInViewport(),
+      schedule: (cb) => {
+        let idleId = 0
+        let timerId = 0
+        events.forEach((evt) =>
+          window.addEventListener(evt, cb, { once: true, passive: true }),
+        )
+        if (typeof idleWin.requestIdleCallback === 'function') {
+          idleId = idleWin.requestIdleCallback(cb, { timeout: 600 })
+        } else {
+          timerId = window.setTimeout(cb, 150)
+        }
+        return () => {
+          events.forEach((evt) => window.removeEventListener(evt, cb))
+          if (idleId && typeof idleWin.cancelIdleCallback === 'function') {
+            idleWin.cancelIdleCallback(idleId)
+          }
+          if (timerId) window.clearTimeout(timerId)
+        }
+      },
+      onActivate: () => {
+        io?.disconnect()
+        io = null
+        setReadyForAuto3D(true)
+      },
+    })
+
+    const syncContent = () => {
+      coordinator.setContentReady(isContentReady())
+    }
+
+    const deskImg = document.querySelector<HTMLImageElement>(
+      'astro-island[component-export="MejaFajar"] img',
+    )
+    if (document.readyState !== 'complete') {
+      window.addEventListener('load', syncContent, { once: true })
+    }
+    if (deskImg && !deskImg.complete) {
+      deskImg.addEventListener('load', syncContent, { once: true })
+      deskImg.addEventListener('error', syncContent, { once: true })
+    }
+
+    if (typeof IntersectionObserver !== 'undefined') {
       io = new IntersectionObserver(
         (entries) => {
           const last = entries[entries.length - 1]
-          if (last?.isIntersecting) {
-            coreVisible = true
-            io?.disconnect()
-            io = null
-            trySchedule()
-          }
+          observerIntersecting = Boolean(last?.isIntersecting)
+          coordinator.setStageVisible(
+            observerIntersecting && isStageInViewport(),
+          )
         },
         { threshold: 0.05 },
       )
@@ -171,22 +187,15 @@ export function HybridCore() {
     }
 
     return () => {
-      cancelled = true
-      window.removeEventListener('load', onLoadOrError)
+      window.removeEventListener('load', syncContent)
       if (deskImg) {
-        deskImg.removeEventListener('load', onLoadOrError)
-        deskImg.removeEventListener('error', onLoadOrError)
+        deskImg.removeEventListener('load', syncContent)
+        deskImg.removeEventListener('error', syncContent)
       }
       io?.disconnect()
-      if (listenersAttached) {
-        events.forEach((evt) => window.removeEventListener(evt, activate))
-      }
-      if (idleId && typeof idleWin.cancelIdleCallback === 'function') {
-        idleWin.cancelIdleCallback(idleId)
-      }
-      if (timerId) window.clearTimeout(timerId)
+      coordinator.dispose()
     }
-  }, [hydrated, readyForAuto3D, quality.requested])
+  }, [hydrated, readyForAuto3D, quality.requested, quality.reducedMotion])
 
   const shouldRun3D =
     hydrated &&
