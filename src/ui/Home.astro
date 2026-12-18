@@ -5,12 +5,13 @@ import {
   ActivityPanel,
   Terminal,
   GraphicsControl,
-  StaticCoreButton,
   AchievementsPanel,
   LightweightCursor,
   SkillsPanel,
 } from './Modules'
 import { MejaFajar } from './MejaFajar'
+import { HybridCore } from '../scene/HybridCore'
+import { ScrollEffects } from '../scene/ScrollEffects'
 
 type Props = HomeProps
 const { name, catalog, activity, preferences, visits } = Astro.props
@@ -55,7 +56,7 @@ const { name, catalog, activity, preferences, visits } = Astro.props
     <MejaFajar projects={catalog.projects} client:load />
 
     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-      <StaticCoreButton client:visible />
+      <HybridCore client:visible />
       <GraphicsControl preferences={preferences} client:load />
     </div>
   </section>
@@ -113,6 +114,7 @@ const { name, catalog, activity, preferences, visits } = Astro.props
   </section>
 
   <LightweightCursor client:idle />
+  <ScrollEffects client:idle />
 
   <footer
     data-module-id="sys-06"

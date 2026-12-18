@@ -311,59 +311,71 @@ export function ActivityPanel({ activity }: { activity: Activity }) {
             </span>
           </div>
           <div
-            className="flex max-w-full gap-1 overflow-x-auto pb-1"
+            className="flex max-w-full flex-col gap-1 overflow-x-auto pb-1"
             role="grid"
             aria-label="Heatmap kontribusi 12 bulan"
           >
-            {Array.from(
-              { length: Math.ceil(activity.calendar.length / 7) },
-              (_, weekIdx) => {
-                const start = weekIdx * 7
-                const week = activity.calendar.slice(start, start + 7)
-                return (
-                  <div
-                    key={week[0]?.date ?? weekIdx}
-                    role="row"
-                    className="flex flex-col gap-1"
-                  >
-                    {week.map((day, dayOffset) => {
-                      const idx = start + dayOffset
-                      return (
-                        <span
-                          key={day.date}
-                          ref={(el) => {
-                            cellRefs.current[idx] = el
-                          }}
-                          role="gridcell"
-                          tabIndex={idx === activeIdx ? 0 : -1}
-                          title={`${day.date}: ${day.count} kontribusi`}
-                          aria-label={`${day.date}: ${day.count} kontribusi`}
-                          onFocus={() => setActiveIdx(idx)}
-                          onMouseEnter={() => setActiveIdx(idx)}
-                          onClick={() => setActiveIdx(idx)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'ArrowRight') {
-                              e.preventDefault()
-                              moveFocus(idx + 7)
-                            } else if (e.key === 'ArrowLeft') {
-                              e.preventDefault()
-                              moveFocus(idx - 7)
-                            } else if (e.key === 'ArrowDown') {
-                              e.preventDefault()
-                              moveFocus(idx + 1)
-                            } else if (e.key === 'ArrowUp') {
-                              e.preventDefault()
-                              moveFocus(idx - 1)
-                            }
-                          }}
-                          className={`h-3 w-3 rounded-[3px] border ${heatLevel(day.count)}`}
-                        />
-                      )
-                    })}
-                  </div>
-                )
-              },
-            )}
+            {Array.from({ length: 7 }, (_, rowIdx) => {
+              const rowCells = []
+              for (
+                let weekIdx = 0;
+                weekIdx * 7 + rowIdx < activity.calendar.length;
+                weekIdx++
+              ) {
+                const idx = weekIdx * 7 + rowIdx
+                const day = activity.calendar[idx]
+                rowCells.push({ day, idx, weekIdx })
+              }
+              if (rowCells.length === 0) return null
+              return (
+                <div key={rowIdx} role="row" className="flex gap-1">
+                  {rowCells.map(({ day, idx }) => (
+                    <span
+                      key={day.date}
+                      ref={(el) => {
+                        cellRefs.current[idx] = el
+                      }}
+                      role="gridcell"
+                      tabIndex={idx === activeIdx ? 0 : -1}
+                      title={`${day.date}: ${day.count} kontribusi`}
+                      aria-label={`${day.date}: ${day.count} kontribusi`}
+                      onFocus={() => setActiveIdx(idx)}
+                      onMouseEnter={() => setActiveIdx(idx)}
+                      onClick={() => setActiveIdx(idx)}
+                      onKeyDown={(e) => {
+                        const week = Math.floor(idx / 7)
+                        const dayOfWeek = idx % 7
+                        if (e.key === 'ArrowRight') {
+                          e.preventDefault()
+                          if (idx + 7 < activity.calendar.length) {
+                            moveFocus(idx + 7)
+                          }
+                        } else if (e.key === 'ArrowLeft') {
+                          e.preventDefault()
+                          if (idx - 7 >= 0) {
+                            moveFocus(idx - 7)
+                          }
+                        } else if (e.key === 'ArrowDown') {
+                          e.preventDefault()
+                          if (
+                            dayOfWeek < 6 &&
+                            idx + 1 < activity.calendar.length
+                          ) {
+                            moveFocus(idx + 1)
+                          }
+                        } else if (e.key === 'ArrowUp') {
+                          e.preventDefault()
+                          if (dayOfWeek > 0 && week >= 0) {
+                            moveFocus(idx - 1)
+                          }
+                        }
+                      }}
+                      className={`h-3 w-3 shrink-0 rounded-[3px] border ${heatLevel(day.count)}`}
+                    />
+                  ))}
+                </div>
+              )
+            })}
           </div>
           {activeDay && (
             <p className="font-mono text-[11px] text-[#ffcb70]" role="status">
