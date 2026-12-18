@@ -10,6 +10,7 @@ import { activitySummary } from '../lib/adapters'
 import { useCatalog } from '../lib/catalog'
 import { badges, interactions } from '../lib/interactions'
 import { projectPath } from '../data/projects'
+import { qualityLabelId, useQualityState } from '../scene/quality'
 
 function formatWib(iso: string): string {
   try {
@@ -311,59 +312,71 @@ export function ActivityPanel({ activity }: { activity: Activity }) {
             </span>
           </div>
           <div
-            className="flex max-w-full gap-1 overflow-x-auto pb-1"
+            className="flex max-w-full flex-col gap-1 overflow-x-auto pb-1"
             role="grid"
             aria-label="Heatmap kontribusi 12 bulan"
           >
-            {Array.from(
-              { length: Math.ceil(activity.calendar.length / 7) },
-              (_, weekIdx) => {
-                const start = weekIdx * 7
-                const week = activity.calendar.slice(start, start + 7)
-                return (
-                  <div
-                    key={week[0]?.date ?? weekIdx}
-                    role="row"
-                    className="flex flex-col gap-1"
-                  >
-                    {week.map((day, dayOffset) => {
-                      const idx = start + dayOffset
-                      return (
-                        <span
-                          key={day.date}
-                          ref={(el) => {
-                            cellRefs.current[idx] = el
-                          }}
-                          role="gridcell"
-                          tabIndex={idx === activeIdx ? 0 : -1}
-                          title={`${day.date}: ${day.count} kontribusi`}
-                          aria-label={`${day.date}: ${day.count} kontribusi`}
-                          onFocus={() => setActiveIdx(idx)}
-                          onMouseEnter={() => setActiveIdx(idx)}
-                          onClick={() => setActiveIdx(idx)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'ArrowRight') {
-                              e.preventDefault()
-                              moveFocus(idx + 7)
-                            } else if (e.key === 'ArrowLeft') {
-                              e.preventDefault()
-                              moveFocus(idx - 7)
-                            } else if (e.key === 'ArrowDown') {
-                              e.preventDefault()
-                              moveFocus(idx + 1)
-                            } else if (e.key === 'ArrowUp') {
-                              e.preventDefault()
-                              moveFocus(idx - 1)
-                            }
-                          }}
-                          className={`h-3 w-3 rounded-[3px] border ${heatLevel(day.count)}`}
-                        />
-                      )
-                    })}
-                  </div>
-                )
-              },
-            )}
+            {Array.from({ length: 7 }, (_, rowIdx) => {
+              const rowCells = []
+              for (
+                let weekIdx = 0;
+                weekIdx * 7 + rowIdx < activity.calendar.length;
+                weekIdx++
+              ) {
+                const idx = weekIdx * 7 + rowIdx
+                const day = activity.calendar[idx]
+                rowCells.push({ day, idx, weekIdx })
+              }
+              if (rowCells.length === 0) return null
+              return (
+                <div key={rowIdx} role="row" className="flex gap-1">
+                  {rowCells.map(({ day, idx }) => (
+                    <span
+                      key={day.date}
+                      ref={(el) => {
+                        cellRefs.current[idx] = el
+                      }}
+                      role="gridcell"
+                      tabIndex={idx === activeIdx ? 0 : -1}
+                      title={`${day.date}: ${day.count} kontribusi`}
+                      aria-label={`${day.date}: ${day.count} kontribusi`}
+                      onFocus={() => setActiveIdx(idx)}
+                      onMouseEnter={() => setActiveIdx(idx)}
+                      onClick={() => setActiveIdx(idx)}
+                      onKeyDown={(e) => {
+                        const week = Math.floor(idx / 7)
+                        const dayOfWeek = idx % 7
+                        if (e.key === 'ArrowRight') {
+                          e.preventDefault()
+                          if (idx + 7 < activity.calendar.length) {
+                            moveFocus(idx + 7)
+                          }
+                        } else if (e.key === 'ArrowLeft') {
+                          e.preventDefault()
+                          if (idx - 7 >= 0) {
+                            moveFocus(idx - 7)
+                          }
+                        } else if (e.key === 'ArrowDown') {
+                          e.preventDefault()
+                          if (
+                            dayOfWeek < 6 &&
+                            idx + 1 < activity.calendar.length
+                          ) {
+                            moveFocus(idx + 1)
+                          }
+                        } else if (e.key === 'ArrowUp') {
+                          e.preventDefault()
+                          if (dayOfWeek > 0 && week >= 0) {
+                            moveFocus(idx - 1)
+                          }
+                        }
+                      }}
+                      className={`h-3 w-3 shrink-0 rounded-[3px] border ${heatLevel(day.count)}`}
+                    />
+                  ))}
+                </div>
+              )
+            })}
           </div>
           {activeDay && (
             <p className="font-mono text-[11px] text-[#ffcb70]" role="status">
@@ -716,33 +729,17 @@ export function Terminal({ projects }: TerminalProps) {
 }
 
 export function GraphicsControl({ preferences }: { preferences: Preferences }) {
-  const [quality, setQuality] = useState(preferences.qualityRequested)
-  const [reduced, setReduced] = useState(false)
-
-  useEffect(() => {
-    const sync = () => setQuality(interactions.snapshot().quality)
-    sync()
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    setReduced(mq.matches)
-    const onChange = (e: MediaQueryListEvent) => setReduced(e.matches)
-    mq.addEventListener?.('change', onChange)
-    const unsub = interactions.subscribe(sync)
-    return () => {
-      mq.removeEventListener?.('change', onChange)
-      unsub()
-    }
-  }, [])
-
-  const effective =
-    reduced || quality === 'low' ? 'low' : quality === 'auto' ? 'high' : quality
+  const quality = useQualityState()
+  const requested = quality.requested ?? preferences.qualityRequested
+  const effectiveLabel = qualityLabelId(quality.effective)
 
   return (
     <div className="space-y-2 rounded-xl border border-[#ffcb70]/15 bg-[#0c0d1c]/75 px-3.5 py-2.5 text-xs text-[#c2c2d6]">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span>Kualitas grafis</span>
         <span className="font-mono text-[#ffcb70]">
-          Efektif: {effective}
-          {reduced ? ' (Minim Gerak)' : ''}
+          Efektif: {effectiveLabel}
+          {quality.reason ? ` (${quality.reason})` : ''}
         </span>
       </div>
       <div
@@ -761,13 +758,12 @@ export function GraphicsControl({ preferences }: { preferences: Preferences }) {
           <button
             key={val}
             type="button"
-            aria-pressed={quality === val}
+            aria-pressed={requested === val}
             onClick={() => {
               interactions.setQuality(val)
-              setQuality(val)
             }}
             className={`rounded-lg border px-2 py-1 font-mono text-[11px] transition ${
-              quality === val
+              requested === val
                 ? 'border-[#ffcb70] bg-[#ffcb70]/25 text-[#fff8e9]'
                 : 'border-[#ffcb70]/15 bg-[#13152a] text-[#c2c2d6]'
             }`}
@@ -782,21 +778,19 @@ export function GraphicsControl({ preferences }: { preferences: Preferences }) {
 
 export function LightweightCursor() {
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null)
-  const [enabled, setEnabled] = useState(false)
+  const [finePointer, setFinePointer] = useState(false)
+  const quality = useQualityState()
 
   useEffect(() => {
-    const check = () => {
-      const fine = window.matchMedia('(pointer: fine)').matches
-      const reduced = window.matchMedia(
-        '(prefers-reduced-motion: reduce)',
-      ).matches
-      const low = interactions.snapshot().quality === 'low'
-      setEnabled(fine && !reduced && !low)
-    }
-    check()
-    const unsub = interactions.subscribe(check)
-    return unsub
+    const mq = window.matchMedia('(pointer: fine)')
+    setFinePointer(mq.matches)
+    const onChange = (e: MediaQueryListEvent) => setFinePointer(e.matches)
+    mq.addEventListener?.('change', onChange)
+    return () => mq.removeEventListener?.('change', onChange)
   }, [])
+
+  const enabled =
+    finePointer && !quality.reducedMotion && quality.effective !== 'low'
 
   useEffect(() => {
     if (!enabled) {
