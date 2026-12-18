@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { interactions } from '../lib/interactions'
 import {
+  canAttemptAutoRecovery,
+  markAutoStable,
   qualityLabelId,
+  recordAutoDrop,
+  recordAutoRecover,
   reportMeasuredQuality,
   reportWebglState,
   useQualityState,
@@ -112,16 +116,25 @@ export function HybridCore() {
         rafId = 0
         return
       }
+      if (!canAttemptAutoRecovery(now)) {
+        if (rafId) {
+          // Wait until backoff window elapses before counting frames
+          frames = 0
+          windowStart = now
+          rafId = requestAnimationFrame(probe)
+          return
+        }
+      }
       frames += 1
       const elapsed = now - windowStart
       if (elapsed >= 800) {
         const fps = (frames * 1000) / elapsed
         frames = 0
         windowStart = now
-        if (fps >= 42) {
+        if (fps >= 42 && canAttemptAutoRecovery(now)) {
           goodStreak += 1
           if (goodStreak >= 2) {
-            reportMeasuredQuality('medium')
+            recordAutoRecover(now)
             rafId = 0
             return
           }
@@ -307,6 +320,7 @@ export function HybridCore() {
         let windowStart = performance.now()
         let lowStreak = 0
         let highStreak = 0
+        let healthyStreak = 0
 
         const renderFrame = (now: number) => {
           if (disposed || !inViewport || !tabVisible || !renderer) {
@@ -324,20 +338,26 @@ export function HybridCore() {
               if (fps < 24) {
                 lowStreak += 1
                 highStreak = 0
+                healthyStreak = 0
                 if (lowStreak >= 1) {
-                  reportMeasuredQuality('low')
+                  recordAutoDrop(now)
                   rafId = 0
                   return
                 }
-              } else if (fps >= 50) {
-                highStreak += 1
-                lowStreak = 0
-                if (highStreak >= 2 && quality.effective !== 'high') {
-                  reportMeasuredQuality('high')
-                }
               } else {
                 lowStreak = 0
-                highStreak = 0
+                healthyStreak += 1
+                if (healthyStreak >= 4) {
+                  markAutoStable()
+                }
+                if (fps >= 50) {
+                  highStreak += 1
+                  if (highStreak >= 2 && quality.effective !== 'high') {
+                    reportMeasuredQuality('high')
+                  }
+                } else {
+                  highStreak = 0
+                }
               }
             }
           }

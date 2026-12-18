@@ -16,7 +16,7 @@ const MODULES = [
 
 export function ScrollEffects() {
   const [scanActive, setScanActive] = useState(false)
-  const [activeId, setActiveId] = useState('sys-00')
+  const [activeIds, setActiveIds] = useState<string[]>(['sys-00'])
   const [introCue, setIntroCue] = useState(false)
   const introPlayedRef = useRef(false)
   const quality = useQualityState()
@@ -49,31 +49,49 @@ export function ScrollEffects() {
         new CustomEvent('fajardl:scroll-progress', { detail: progress }),
       )
 
-      if (window.scrollY + window.innerHeight >= doc.scrollHeight - 24) {
+      if (doc.scrollHeight - (window.scrollY + window.innerHeight) <= 4) {
         const lastId = sections[sections.length - 1]?.dataset.moduleId
-        if (lastId) setActiveId(lastId)
+        if (lastId) setActiveIds([lastId])
         return
       }
 
-      const threshold = window.innerHeight * 0.45
-      let current = sections[0]?.dataset.moduleId ?? 'sys-00'
+      const threshold = window.innerHeight * (0.35 + progress * 0.57)
+      let activeTop = -Infinity
+      let grouped: string[] = []
+
       for (const el of sections) {
         const rect = el.getBoundingClientRect()
-        if (rect.bottom > 0 && rect.top <= threshold) {
-          const id = el.dataset.moduleId
-          if (id) current = id
+        const id = el.dataset.moduleId
+        if (!id || rect.bottom <= 0 || rect.top > threshold) continue
+
+        if (Math.abs(rect.top - activeTop) <= 8) {
+          grouped.push(id)
+        } else {
+          activeTop = rect.top
+          grouped = [id]
         }
       }
-      setActiveId(current)
+
+      if (grouped.length === 0) {
+        const firstId = sections[0]?.dataset.moduleId
+        grouped = firstId ? [firstId] : ['sys-00']
+      }
+      setActiveIds(grouped)
     }
 
     updateProgress()
     window.addEventListener('scroll', updateProgress, { passive: true })
     window.addEventListener('resize', updateProgress, { passive: true })
+    const ro =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(updateProgress)
+        : null
+    ro?.observe(document.body)
 
     return () => {
       window.removeEventListener('scroll', updateProgress)
       window.removeEventListener('resize', updateProgress)
+      ro?.disconnect()
     }
   }, [])
 
@@ -146,11 +164,11 @@ export function ScrollEffects() {
 
       <div
         aria-hidden="true"
-        data-active-module={activeId}
+        data-active-module={activeIds.join(',')}
         className="pointer-events-none fixed top-1/2 right-3 z-20 hidden -translate-y-1/2 flex-col items-center gap-2 rounded-full border border-[#fff8e9]/10 bg-[#0c0d1c]/70 px-1.5 py-2.5 backdrop-blur-sm xl:flex"
       >
         {MODULES.map((m) => {
-          const active = activeId === m.id
+          const active = activeIds.includes(m.id)
           return (
             <span
               key={m.id}

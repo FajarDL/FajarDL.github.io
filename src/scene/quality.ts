@@ -25,10 +25,17 @@ const SERVER_SNAPSHOT: QualityState = {
   reason: null,
 }
 
+const MAX_RECOVERY_ATTEMPTS = 2
+const QUICK_FAIL_WINDOW_MS = 6000
+const BACKOFF_SCHEDULE_MS = [1500, 8000]
+
 let measuredQuality: Quality = 'medium'
 let lastRequested: 'auto' | Quality | null = null
 let webglState: 'ok' | 'unavailable' | 'lost' = 'ok'
 let cachedState: QualityState = SERVER_SNAPSHOT
+let recoveryFailures = 0
+let lastAutoDropAt = 0
+let lastAutoRecoverAt = 0
 const listeners = new Set<() => void>()
 let initialized = false
 
@@ -104,6 +111,9 @@ function notify() {
     const req = interactions.snapshot().quality
     if (lastRequested !== null && lastRequested !== req && req === 'auto') {
       measuredQuality = 'medium'
+      recoveryFailures = 0
+      lastAutoDropAt = 0
+      lastAutoRecoverAt = 0
     }
     lastRequested = req
   }
@@ -135,6 +145,39 @@ export function reportMeasuredQuality(next: Quality) {
   }
 }
 
+export function recordAutoDrop(now: number = Date.now()) {
+  if (
+    lastAutoRecoverAt > 0 &&
+    now - lastAutoRecoverAt <= QUICK_FAIL_WINDOW_MS
+  ) {
+    recoveryFailures += 1
+  }
+  lastAutoDropAt = now
+  reportMeasuredQuality('low')
+}
+
+export function recordAutoRecover(now: number = Date.now()) {
+  lastAutoRecoverAt = now
+  reportMeasuredQuality('medium')
+}
+
+export function markAutoStable() {
+  recoveryFailures = 0
+}
+
+export function canAttemptAutoRecovery(now: number = Date.now()): boolean {
+  if (recoveryFailures >= MAX_RECOVERY_ATTEMPTS) return false
+  const waitMs =
+    BACKOFF_SCHEDULE_MS[
+      Math.min(recoveryFailures, BACKOFF_SCHEDULE_MS.length - 1)
+    ] ?? 8000
+  return lastAutoDropAt === 0 || now - lastAutoDropAt >= waitMs
+}
+
+export function getRecoveryFailures(): number {
+  return recoveryFailures
+}
+
 export function reportWebglState(next: 'ok' | 'unavailable' | 'lost') {
   if (webglState !== next) {
     webglState = next
@@ -146,6 +189,9 @@ export function resetQualityMeasurementForTest() {
   measuredQuality = 'medium'
   lastRequested = null
   webglState = 'ok'
+  recoveryFailures = 0
+  lastAutoDropAt = 0
+  lastAutoRecoverAt = 0
   cachedState = SERVER_SNAPSHOT
 }
 
