@@ -1,0 +1,98 @@
+name: Portfolio Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: portfolio-pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run verify
+      - run: npx playwright install --with-deps --only-shell chromium
+      - name: Test offline catalog and interactions
+        run: npm run test:e2e
+      - name: Build from public repositories and check for private values
+        env:
+          PORTFOLIO_SYNC: '1'
+          GITHUB_TOKEN: ${{ github.token }}
+          CF_BEACON_TOKEN: ${{ vars.CF_BEACON_TOKEN }}
+          CF_FIRST_FULL_DAY_WIB: ${{ vars.CF_FIRST_FULL_DAY_WIB }}
+          CF_VISITS_VERIFIED: ${{ vars.CF_VISITS_VERIFIED }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_SITE_TAG: ${{ secrets.CF_SITE_TAG }}
+          CF_ANALYTICS_TOKEN: ${{ secrets.CF_ANALYTICS_TOKEN }}
+        run: |
+          rm -rf dist
+          npm run build
+          node scripts/check-artifact.mjs
+      - name: Test the actual Pages artifact with a variable catalog
+        env:
+          CHECK_RELEASE: '1'
+          CHECK_BEACON: ${{ vars.CF_BEACON_TOKEN != '' && '1' || '0' }}
+        run: npm run test:e2e -- tests/e2e/site.spec.ts
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Reject stale runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          test "$latest" = "$GITHUB_SHA"
+      - name: Deploy verified artifact
+        id: publish
+        uses: actions/deploy-pages@v4
+      - name: Verify public URLs
+        run: |
+          set -euo pipefail
+          site=https://fajardl.github.io
+          get() { curl --fail --silent --show-error --max-time 30 --retry 3 --retry-all-errors "$1" -o "$2"; }
+          get "$site/" home.html
+          grep -Fq "$GITHUB_SHA" home.html
+          get "$site/sitemap.xml" sitemap.xml
+          get "$site/visual/meja-fajar.png" desk.png
+          test -s desk.png
+          path=$(sed -nE 's|.*<loc>https://fajardl\.github\.io(/projects/[a-z0-9-]+/)</loc>.*|\1|p' sitemap.xml | sed -n '1p')
+          if [[ -n "$path" ]]; then
+            get "$site$path" detail.html
+            grep -Fq "$GITHUB_SHA" detail.html
+          fi
+          echo "Pages verified at $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
