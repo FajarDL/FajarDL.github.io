@@ -152,4 +152,9 @@ test('hanya satu beacon di origin produksi, kegagalan pelacak tidak memblokir UI
   await page.reload()
   await expect(page.getByRole('searchbox')).toBeVisible()
   expect(hits).toBe(enabled ? 2 : 0)
+
+  // Hentikan permintaan baru dan tunggu aset yang masih diproses route.fetch
+  // sebelum Playwright membuang respons saat menutup konteks.
+  await page.goto('about:blank')
+  await page.unrouteAll({ behavior: 'wait' })
 })
