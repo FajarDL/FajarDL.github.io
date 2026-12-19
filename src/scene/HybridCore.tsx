@@ -123,31 +123,45 @@ export function HybridCore() {
       )
     }
 
+    const isStageVisibleNow = () => {
+      if (document.hidden) return false
+      if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+        return false
+      }
+      return io
+        ? observerIntersecting && isStageInViewport()
+        : isStageInViewport()
+    }
+
     let io: IntersectionObserver | null = null
     let observerIntersecting =
       typeof IntersectionObserver === 'undefined' ? true : isStageInViewport()
 
     const coordinator = createAuto3DCoordinator({
       isContentReady,
-      isStageVisible: () =>
-        io ? observerIntersecting && isStageInViewport() : isStageInViewport(),
+      isStageVisible: isStageVisibleNow,
       schedule: (cb) => {
         let idleId = 0
-        let timerId = 0
+        let settleTimer = 0
+        let fallbackTimer = 0
         events.forEach((evt) =>
           window.addEventListener(evt, cb, { once: true, passive: true }),
         )
-        if (typeof idleWin.requestIdleCallback === 'function') {
-          idleId = idleWin.requestIdleCallback(cb, { timeout: 600 })
-        } else {
-          timerId = window.setTimeout(cb, 150)
-        }
+        settleTimer = window.setTimeout(() => {
+          settleTimer = 0
+          if (typeof idleWin.requestIdleCallback === 'function') {
+            idleId = idleWin.requestIdleCallback(cb, { timeout: 1600 })
+          } else {
+            fallbackTimer = window.setTimeout(cb, 300)
+          }
+        }, 900)
         return () => {
           events.forEach((evt) => window.removeEventListener(evt, cb))
+          if (settleTimer) window.clearTimeout(settleTimer)
           if (idleId && typeof idleWin.cancelIdleCallback === 'function') {
             idleWin.cancelIdleCallback(idleId)
           }
-          if (timerId) window.clearTimeout(timerId)
+          if (fallbackTimer) window.clearTimeout(fallbackTimer)
         }
       },
       onActivate: () => {
@@ -160,6 +174,9 @@ export function HybridCore() {
     const syncContent = () => {
       coordinator.setContentReady(isContentReady())
     }
+    const syncVisibility = () => {
+      coordinator.setStageVisible(isStageVisibleNow())
+    }
 
     const deskImg = document.querySelector<HTMLImageElement>(
       'astro-island[component-export="MejaFajar"] img',
@@ -171,15 +188,14 @@ export function HybridCore() {
       deskImg.addEventListener('load', syncContent, { once: true })
       deskImg.addEventListener('error', syncContent, { once: true })
     }
+    document.addEventListener('visibilitychange', syncVisibility)
 
     if (typeof IntersectionObserver !== 'undefined') {
       io = new IntersectionObserver(
         (entries) => {
           const last = entries[entries.length - 1]
           observerIntersecting = Boolean(last?.isIntersecting)
-          coordinator.setStageVisible(
-            observerIntersecting && isStageInViewport(),
-          )
+          syncVisibility()
         },
         { threshold: 0.05 },
       )
@@ -188,6 +204,7 @@ export function HybridCore() {
 
     return () => {
       window.removeEventListener('load', syncContent)
+      document.removeEventListener('visibilitychange', syncVisibility)
       if (deskImg) {
         deskImg.removeEventListener('load', syncContent)
         deskImg.removeEventListener('error', syncContent)
