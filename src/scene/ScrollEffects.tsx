@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { interactions } from '../lib/interactions'
 import { useQualityState } from './quality'
 
@@ -114,33 +112,64 @@ export function ScrollEffects() {
   useEffect(() => {
     if (isLow) return
 
-    gsap.registerPlugin(ScrollTrigger)
-    const ctx = gsap.context(() => {
-      const sections = document.querySelectorAll<HTMLElement>(
-        'main [data-module-id]',
-      )
-      sections.forEach((el) => {
-        if (el.dataset.moduleId === 'sys-00') return
-        gsap.fromTo(
-          el,
-          { y: 14 },
-          {
-            y: 0,
-            duration: 0.45,
-            ease: 'power2.out',
-            clearProps: 'transform',
-            scrollTrigger: {
-              trigger: el,
-              start: 'top 90%',
-              once: true,
-            },
-          },
-        )
-      })
-    })
+    let cancelled = false
+    let started = false
+    let ctx: { revert: () => void } | null = null
+
+    const startMotion = async () => {
+      if (cancelled || started) return
+      started = true
+      window.removeEventListener('scroll', onScrollStart)
+      try {
+        const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
+          import('gsap'),
+          import('gsap/ScrollTrigger'),
+        ])
+        if (cancelled) return
+        gsap.registerPlugin(ScrollTrigger)
+        ctx = gsap.context(() => {
+          const sections = document.querySelectorAll<HTMLElement>(
+            'main [data-module-id]',
+          )
+          sections.forEach((el) => {
+            if (el.dataset.moduleId === 'sys-00') return
+            gsap.fromTo(
+              el,
+              { y: 14 },
+              {
+                y: 0,
+                duration: 0.45,
+                ease: 'power2.out',
+                clearProps: 'transform',
+                scrollTrigger: {
+                  trigger: el,
+                  start: 'top 90%',
+                  once: true,
+                },
+              },
+            )
+          })
+        })
+      } catch {
+        // Keep static content readable if dynamic animation chunk fails
+      }
+    }
+
+    const onScrollStart = () => {
+      void startMotion()
+    }
+
+    if (window.scrollY > 0) {
+      void startMotion()
+    } else {
+      window.addEventListener('scroll', onScrollStart, { passive: true })
+    }
 
     return () => {
-      ctx.revert()
+      cancelled = true
+      window.removeEventListener('scroll', onScrollStart)
+      ctx?.revert()
+      ctx = null
     }
   }, [isLow])
 
