@@ -56,12 +56,12 @@ export function ProjectDetail({ project }: DetailProps) {
       }
     >
       <div className="min-w-0 flex-1 space-y-2.5">
-        <div className="flex flex-wrap items-baseline gap-3">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-3">
           <h3
             className={
               isFeatured
-                ? 'text-2xl font-bold tracking-tight text-[#fff8e9] sm:text-3xl'
-                : 'text-xl font-bold tracking-tight text-[#fff8e9]'
+                ? 'min-w-0 max-w-full text-2xl font-bold tracking-tight text-[#fff8e9] [overflow-wrap:anywhere] sm:text-3xl'
+                : 'min-w-0 max-w-full text-xl font-bold tracking-tight text-[#fff8e9] [overflow-wrap:anywhere]'
             }
           >
             <a
@@ -77,7 +77,7 @@ export function ProjectDetail({ project }: DetailProps) {
             </span>
           )}
         </div>
-        <p className="max-w-2xl text-sm leading-relaxed text-[#c2c2d6] sm:text-base">
+        <p className="max-w-2xl text-sm leading-relaxed text-[#c2c2d6] [overflow-wrap:anywhere] sm:text-base">
           {project.summary}
         </p>
         {flowNote && (
