@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { interactions } from '../lib/interactions'
-import { useQualityState } from './quality'
+import { getQualityState, useQualityState } from './quality'
+import {
+  isScrollMotionAllowed,
+  shouldAnimateSectionEntrance,
+} from './scrollMotion'
 
 const MODULES = [
   { id: 'sys-00', label: 'Meja' },
@@ -110,14 +114,21 @@ export function ScrollEffects() {
   }, [])
 
   useEffect(() => {
-    if (isLow) return
+    const canRunMotion = () => {
+      const reduced =
+        typeof window !== 'undefined' &&
+        Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+      return isScrollMotionAllowed(getQualityState(), reduced)
+    }
+
+    if (isLow || !canRunMotion()) return
 
     let cancelled = false
     let started = false
     let ctx: { revert: () => void } | null = null
 
     const startMotion = async () => {
-      if (cancelled || started) return
+      if (cancelled || started || !canRunMotion()) return
       started = true
       window.removeEventListener('scroll', onScrollStart)
       try {
@@ -125,14 +136,17 @@ export function ScrollEffects() {
           import('gsap'),
           import('gsap/ScrollTrigger'),
         ])
-        if (cancelled) return
+        if (cancelled || !canRunMotion()) return
         gsap.registerPlugin(ScrollTrigger)
         ctx = gsap.context(() => {
           const sections = document.querySelectorAll<HTMLElement>(
             'main [data-module-id]',
           )
+          const vh = window.innerHeight
           sections.forEach((el) => {
             if (el.dataset.moduleId === 'sys-00') return
+            const rect = el.getBoundingClientRect()
+            if (!shouldAnimateSectionEntrance(rect.top, vh)) return
             gsap.fromTo(
               el,
               { y: 14 },

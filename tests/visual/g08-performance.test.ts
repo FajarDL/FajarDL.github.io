@@ -1,9 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createAuto3DCoordinator } from '../../src/scene/autoPriority'
+import {
+  getQualityState,
+  resetQualityMeasurementForTest,
+} from '../../src/scene/quality'
+import {
+  isScrollMotionAllowed,
+  shouldAnimateSectionEntrance,
+} from '../../src/scene/scrollMotion'
 import { badges, interactions } from '../../src/lib/interactions'
 
 describe('G08 performance & hydration behavior', () => {
   beforeEach(() => {
+    resetQualityMeasurementForTest()
     vi.unstubAllGlobals()
   })
 
@@ -11,10 +20,45 @@ describe('G08 performance & hydration behavior', () => {
     vi.unstubAllGlobals()
   })
 
+  it('G08-01: blocks scroll motion download when quality is low or prefers-reduced-motion is active', () => {
+    vi.stubGlobal('window', {
+      matchMedia: () => ({
+        matches: false,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }),
+    })
+
+    // Normal mode allows scroll motion
+    expect(isScrollMotionAllowed(getQualityState(), false)).toBe(true)
+
+    // System reduced motion blocks scroll motion even before hook re-render
+    expect(isScrollMotionAllowed(getQualityState(), true)).toBe(false)
+
+    // Stored low quality blocks scroll motion
+    interactions.setQuality('low')
+    expect(isScrollMotionAllowed(getQualityState(), false)).toBe(false)
+
+    // Restoring auto re-enables scroll motion
+    interactions.setQuality('auto')
+    expect(isScrollMotionAllowed(getQualityState(), false)).toBe(true)
+  })
+
+  it('G08-02: skips entrance animation for sections already visible or scrolled past', () => {
+    // 390x844 viewport with #katalog-proyek at top=99.5px
+    expect(shouldAnimateSectionEntrance(99.5, 844)).toBe(false)
+    // 1440x900 viewport with #katalog-proyek at top=99.58px
+    expect(shouldAnimateSectionEntrance(99.58, 900)).toBe(false)
+    // Section already scrolled above viewport
+    expect(shouldAnimateSectionEntrance(-240, 900)).toBe(false)
+    // Section still below viewport threshold (92%)
+    expect(shouldAnimateSectionEntrance(920, 900)).toBe(true)
+  })
+
   it('G08 WebGL Auto: does not activate when tab is hidden and cancels pending schedule', () => {
     let tabHidden = false
-    let contentReady = true
-    let scheduledCbs: Array<() => void> = []
+    const contentReady = true
+    const scheduledCbs: Array<() => void> = []
     let cancelled = 0
     let activated = 0
 
@@ -55,17 +99,21 @@ describe('G08 performance & hydration behavior', () => {
     coordinator.dispose()
   })
 
-  it('G08 AchievementsPanel hydration: retains badges unlocked before mount and deduplicates notices', () => {
+  it('G08 AchievementsPanel hydration: retains core and terminal badges unlocked before mount and deduplicates notices', () => {
     interactions.track('core:activate', null)
+    interactions.track('terminal:open', null)
     const snap = interactions.snapshot()
     expect(snap.earned).toContain('core')
+    expect(snap.earned).toContain('terminal')
     expect(badges.core).toBe('Kontak Pertama')
+    expect(badges.terminal).toBe('Akses Terminal')
 
     const firstNotices = interactions.takeNotices()
     expect(firstNotices.length).toBeGreaterThanOrEqual(1)
 
-    // Re-tracking the same action does not emit duplicate notice
+    // Re-tracking the same actions does not emit duplicate notices
     interactions.track('core:activate', null)
+    interactions.track('terminal:open', null)
     const secondNotices = interactions.takeNotices()
     expect(secondNotices).toEqual([])
   })
