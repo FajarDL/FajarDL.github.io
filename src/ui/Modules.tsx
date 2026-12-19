@@ -37,15 +37,33 @@ function heatLevel(count: number): string {
   return 'bg-[#22d3ee]/75 border-[#22d3ee]'
 }
 
+const PROJECT_FLOW: Record<string, string> = {
+  'timai-api': 'Ruang kerja agen → Riwayat prompt → Token & estimasi biaya',
+  'discord-bot': 'Perintah /tanya → Gemini → Penjelasan di kanal diskusi',
+}
+
 export function ProjectDetail({ project }: DetailProps) {
+  const flowNote = PROJECT_FLOW[project.slug]
+  const isFeatured = Boolean(project.featured)
+
   return (
     <article
       id={project.slug}
-      className="flex flex-col justify-between gap-4 rounded-[18px] border border-[#ffcb70]/15 bg-[#1b1e38]/70 p-5 transition hover:border-[#ffcb70]/50"
+      className={
+        isFeatured
+          ? 'flex flex-col justify-between gap-5 border-l-2 border-[#ffcb70] bg-[#13152a]/60 py-5 pr-5 pl-5 sm:py-6 sm:pr-7 sm:pl-7'
+          : 'flex flex-col justify-between gap-4 py-5 md:flex-row md:items-start md:gap-8'
+      }
     >
-      <div className="space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-xl font-bold text-[#fff8e9]">
+      <div className="min-w-0 flex-1 space-y-2.5">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-3">
+          <h3
+            className={
+              isFeatured
+                ? 'min-w-0 max-w-full text-2xl font-bold tracking-tight text-[#fff8e9] [overflow-wrap:anywhere] sm:text-3xl'
+                : 'min-w-0 max-w-full text-xl font-bold tracking-tight text-[#fff8e9] [overflow-wrap:anywhere]'
+            }
+          >
             <a
               href={`/projects/${project.slug}/`}
               className="text-[#fff8e9] no-underline hover:text-[#ffcb70]"
@@ -53,31 +71,36 @@ export function ProjectDetail({ project }: DetailProps) {
               {project.title} <span aria-hidden="true">→</span>
             </a>
           </h3>
-          {project.featured && (
-            <span className="rounded-full border border-[#ffcb70]/30 bg-[#ffcb70]/10 px-2.5 py-0.5 font-mono text-[11px] text-[#ffcb70]">
-              Sorotan
+          {isFeatured && (
+            <span className="font-mono text-[11px] tracking-wider text-[#ffcb70] uppercase">
+              Sorotan utama
             </span>
           )}
         </div>
-        <p className="text-sm leading-relaxed text-[#c2c2d6]">
+        <p className="max-w-2xl text-sm leading-relaxed text-[#c2c2d6] [overflow-wrap:anywhere] sm:text-base">
           {project.summary}
         </p>
-        <div className="flex flex-wrap gap-1.5 pt-1">
-          {project.technologies.map((tech) => (
-            <span
-              key={tech}
-              className="rounded-full border border-[#ffcb70]/15 bg-white/5 px-2.5 py-0.5 font-mono text-xs text-[#fff8e9]"
-            >
-              {tech}
+        {flowNote && (
+          <p className="font-mono text-xs text-[#22d3ee]">{flowNote}</p>
+        )}
+        <div className="flex flex-wrap gap-x-3 gap-y-1 pt-1 font-mono text-xs text-[#c2c2d6]">
+          {project.technologies.map((tech, idx) => (
+            <span key={tech} className="inline-flex items-center gap-3">
+              {idx > 0 && (
+                <span aria-hidden="true" className="text-[#fff8e9]/25">
+                  /
+                </span>
+              )}
+              <span className="text-[#fff8e9]/90">{tech}</span>
             </span>
           ))}
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 pt-2 text-sm">
+      <div className="flex shrink-0 flex-wrap items-center gap-3 pt-1 text-sm md:pt-0">
         <a
           href={`/projects/${project.slug}/`}
-          className="inline-flex items-center rounded-xl bg-[#ffcb70] px-3.5 py-1.5 font-semibold text-[#0c0d1c] no-underline hover:bg-[#ffd98e]"
+          className="inline-flex min-h-[44px] items-center rounded-xl bg-[#ffcb70] px-4 py-2 font-semibold text-[#0c0d1c] no-underline hover:bg-[#ffd98e]"
         >
           Studi kasus
         </a>
@@ -85,7 +108,7 @@ export function ProjectDetail({ project }: DetailProps) {
           href={project.repoUrl}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center rounded-xl border border-[#ffcb70]/40 bg-[#13152a] px-3.5 py-1.5 font-medium text-[#ffcb70] no-underline hover:bg-[#ffcb70]/15"
+          className="inline-flex min-h-[44px] items-center rounded-xl border border-[#ffcb70]/35 px-3.5 py-2 font-medium text-[#ffcb70] no-underline hover:border-[#ffcb70] hover:bg-[#ffcb70]/10"
         >
           Kode sumber
         </a>
@@ -94,7 +117,7 @@ export function ProjectDetail({ project }: DetailProps) {
             href={project.demoUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center rounded-xl border border-[#22d3ee]/35 bg-[#13152a] px-3.5 py-1.5 font-medium text-[#22d3ee] no-underline hover:bg-[#22d3ee]/10"
+            className="inline-flex min-h-[44px] items-center rounded-xl border border-[#22d3ee]/35 px-3.5 py-2 font-medium text-[#22d3ee] no-underline hover:bg-[#22d3ee]/10"
           >
             Demo
           </a>
@@ -124,10 +147,20 @@ export function ProjectCatalog({ catalog }: { catalog: Catalog }) {
     state.activeCategories.length > 0 ||
     state.activeTechnologies.length > 0
 
+  const featuredProjects = found.filter((p) => p.featured)
+  const regularProjects = found.filter((p) => !p.featured)
+
   return (
-    <section className="space-y-4">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <h2 className="text-2xl font-bold text-[#fff8e9]">Proyek</h2>
+    <section className="space-y-6">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div className="space-y-1">
+          <p className="font-mono text-[11px] tracking-wider text-[#ffcb70]/85 uppercase">
+            Karya kurasi
+          </p>
+          <h2 className="text-2xl font-bold tracking-tight text-[#fff8e9] sm:text-3xl">
+            Proyek
+          </h2>
+        </div>
         <label className="flex flex-col gap-1.5 text-xs font-medium text-[#c2c2d6] sm:flex-row sm:items-center">
           <span>Cari proyek</span>
           <input
@@ -135,13 +168,13 @@ export function ProjectCatalog({ catalog }: { catalog: Catalog }) {
             value={state.query}
             onChange={(e) => update({ query: e.currentTarget.value })}
             placeholder="Cari judul atau teknologi..."
-            className="w-full rounded-xl border border-[#ffcb70]/20 bg-[#0c0d1c] px-3 py-2 text-sm text-[#fff8e9] placeholder-[#c2c2d6]/60 sm:w-64"
+            className="w-full rounded-xl border border-[#ffcb70]/25 bg-[#13152a] px-3 py-2 text-sm text-[#fff8e9] placeholder-[#c2c2d6]/60 sm:w-64"
           />
         </label>
       </div>
 
       {(categories.length > 0 || technologies.length > 0) && (
-        <div className="space-y-2.5 rounded-xl border border-[#ffcb70]/10 bg-[#0c0d1c]/60 p-3.5">
+        <div className="space-y-2.5 border-b border-[#fff8e9]/10 pb-4">
           {categories.length > 0 && (
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-mono text-[11px] text-[#c2c2d6]">
@@ -165,7 +198,7 @@ export function ProjectCatalog({ catalog }: { catalog: Catalog }) {
                     className={`rounded-full border px-2.5 py-1 font-mono text-xs transition ${
                       pressed
                         ? 'border-[#ffcb70] bg-[#ffcb70]/25 text-[#fff8e9]'
-                        : 'border-[#ffcb70]/15 bg-white/5 text-[#c2c2d6] hover:border-[#ffcb70]/40'
+                        : 'border-[#fff8e9]/15 bg-transparent text-[#c2c2d6] hover:border-[#ffcb70]/40'
                     }`}
                   >
                     {cat}
@@ -198,7 +231,7 @@ export function ProjectCatalog({ catalog }: { catalog: Catalog }) {
                     className={`rounded-full border px-2.5 py-1 font-mono text-xs transition ${
                       pressed
                         ? 'border-[#22d3ee] bg-[#22d3ee]/15 text-[#fff8e9]'
-                        : 'border-[#ffcb70]/15 bg-white/5 text-[#c2c2d6] hover:border-[#22d3ee]/40'
+                        : 'border-[#fff8e9]/15 bg-transparent text-[#c2c2d6] hover:border-[#22d3ee]/40'
                     }`}
                   >
                     {tech}
@@ -213,7 +246,7 @@ export function ProjectCatalog({ catalog }: { catalog: Catalog }) {
               <button
                 type="button"
                 onClick={reset}
-                className="rounded-lg border border-[#ffcb70]/20 bg-[#13152a] px-3 py-1 font-mono text-xs text-[#ffcb70] hover:border-[#ffcb70]"
+                className="rounded-lg border border-[#ffcb70]/25 px-3 py-1 font-mono text-xs text-[#ffcb70] hover:border-[#ffcb70]"
               >
                 Hapus filter
               </button>
@@ -222,23 +255,33 @@ export function ProjectCatalog({ catalog }: { catalog: Catalog }) {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {found.map((project) => (
-          <ProjectDetail key={project.id} project={project} />
-        ))}
-      </div>
+      {featuredProjects.length > 0 && (
+        <div className="space-y-4">
+          {featuredProjects.map((project) => (
+            <ProjectDetail key={project.id} project={project} />
+          ))}
+        </div>
+      )}
+
+      {regularProjects.length > 0 && (
+        <div className="divide-y divide-[#fff8e9]/10 border-t border-b border-[#fff8e9]/10">
+          {regularProjects.map((project) => (
+            <ProjectDetail key={project.id} project={project} />
+          ))}
+        </div>
+      )}
 
       {!found.length && (
         <div
           role="status"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#ffcb70]/15 bg-[#0c0d1c]/70 px-4 py-3 text-sm text-[#c2c2d6]"
+          className="flex flex-wrap items-center justify-between gap-3 border-l-2 border-[#ffcb70]/50 bg-[#13152a]/50 px-4 py-3 text-sm text-[#c2c2d6]"
         >
           <span>Tidak ada proyek yang cocok.</span>
           {hasFilter && (
             <button
               type="button"
               onClick={reset}
-              className="rounded-lg border border-[#ffcb70]/40 bg-[#13152a] px-3 py-1 font-mono text-xs text-[#ffcb70]"
+              className="rounded-lg border border-[#ffcb70]/40 bg-[#0c0d1c] px-3 py-1 font-mono text-xs text-[#ffcb70]"
             >
               Hapus filter
             </button>
@@ -255,7 +298,7 @@ export function ActivityPanel({ activity }: { activity: Activity }) {
 
   if (activity.status !== 'ready' && activity.status !== 'stale') {
     return (
-      <div className="rounded-xl border border-[#ffcb70]/15 bg-[#0c0d1c]/75 px-4 py-3 font-mono text-xs text-[#c2c2d6]">
+      <div className="border-t border-[#fff8e9]/10 pt-4 font-mono text-xs text-[#c2c2d6]">
         {activitySummary(activity)}
       </div>
     )
@@ -271,8 +314,8 @@ export function ActivityPanel({ activity }: { activity: Activity }) {
   }
 
   return (
-    <div className="space-y-4 rounded-xl border border-[#ffcb70]/15 bg-[#0c0d1c]/75 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ffcb70]/10 pb-3">
+    <div className="space-y-4 border-t border-[#fff8e9]/10 pt-6">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
         <div>
           <p className="font-mono text-xs text-[#ffcb70]">
             Dasbor Aktivitas GitHub · Akun Publik
@@ -282,11 +325,11 @@ export function ActivityPanel({ activity }: { activity: Activity }) {
             {formatWib(activity.fetchedAt)}
           </p>
         </div>
-        <div className="flex flex-wrap gap-3 font-mono text-xs">
-          <span className="rounded-lg border border-[#ffcb70]/15 bg-[#13152a] px-3 py-1.5 text-[#fff8e9]">
+        <div className="flex flex-wrap gap-4 font-mono text-xs">
+          <span className="text-[#fff8e9]">
             Repo publik: <strong>{activity.publicRepos}</strong>
           </span>
-          <span className="rounded-lg border border-[#ffcb70]/25 bg-[#13152a] px-3 py-1.5 text-[#ffcb70]">
+          <span className="text-[#ffcb70]">
             Bintang: <strong>{activity.stars}</strong>
           </span>
         </div>
@@ -551,32 +594,28 @@ export function AchievementsPanel() {
           </button>
         </div>
       )}
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-x-6 sm:grid-cols-2 lg:grid-cols-4">
         {badgeEntries.map(([id, title]) => {
           const unlocked = earned.includes(id)
           return (
             <div
               key={id}
-              className={`rounded-xl border p-3 transition ${
-                unlocked
-                  ? 'border-[#ffcb70]/45 bg-[#1b1e38]'
-                  : 'border-[#ffcb70]/10 bg-[#0c0d1c]/60 opacity-80'
-              }`}
+              className="flex items-center justify-between gap-2 border-b border-[#fff8e9]/10 py-2.5"
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-xs font-semibold text-[#fff8e9]">
-                  {title}
-                </span>
-                <span
-                  className={`rounded-full px-2 py-0.5 font-mono text-[10px] ${
-                    unlocked
-                      ? 'bg-[#ffcb70]/15 text-[#ffcb70]'
-                      : 'bg-white/5 text-[#c2c2d6]'
-                  }`}
-                >
-                  {unlocked ? 'Terbuka' : 'Terkunci'}
-                </span>
-              </div>
+              <span
+                className={`font-mono text-xs font-semibold ${
+                  unlocked ? 'text-[#fff8e9]' : 'text-[#c2c2d6]/80'
+                }`}
+              >
+                {title}
+              </span>
+              <span
+                className={`font-mono text-[10px] ${
+                  unlocked ? 'text-[#ffcb70]' : 'text-[#c2c2d6]/70'
+                }`}
+              >
+                {unlocked ? 'Terbuka' : 'Terkunci'}
+              </span>
             </div>
           )
         })}
