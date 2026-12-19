@@ -1,0 +1,158 @@
+---
+import type { HomeProps } from '../contracts'
+import {
+  ProjectCatalog,
+  ActivityPanel,
+  Terminal,
+  GraphicsControl,
+  AchievementsPanel,
+  LightweightCursor,
+  SkillsPanel,
+} from './Modules'
+import { MejaFajar } from './MejaFajar'
+import { HybridCore } from '../scene/HybridCore'
+import { ScrollEffects } from '../scene/ScrollEffects'
+
+type Props = HomeProps
+const { name, catalog, activity, preferences, visits } = Astro.props
+---
+
+<header class="sticky top-0 z-30 border-b border-[#fff8e9]/12 bg-[#0c0d1c]/90 backdrop-blur-md">
+  <div class="mx-auto flex h-12 max-w-6xl items-center justify-between gap-4 px-4 sm:h-14 sm:px-6">
+    <a
+      href="/"
+      class="inline-flex items-center gap-2.5 font-bold tracking-tight text-[#fff8e9] no-underline"
+    >
+      <img
+        src="/visual/fajar.svg"
+        alt=""
+        width="24"
+        height="24"
+        class="h-6 w-6"
+      />
+      <span>FajarDL</span>
+    </a>
+  </div>
+</header>
+
+<main class="mx-auto max-w-6xl space-y-6 px-4 py-4 sm:space-y-8 sm:px-6 sm:py-6">
+  <section
+    data-module-id="sys-00"
+    aria-labelledby="sys00-title"
+    class="space-y-3"
+  >
+    <div class="space-y-1">
+      <h1
+        id="sys00-title"
+        class="text-2xl font-bold tracking-tight text-[#fff8e9] sm:text-4xl"
+      >
+        {name}
+      </h1>
+      <p class="font-mono text-xs text-[#ffcb70] sm:text-sm">
+        Generalis teknologi · AI dan keamanan siber
+      </p>
+    </div>
+
+    <MejaFajar projects={catalog.projects} client:load />
+
+    <div class="grid grid-cols-1 gap-4 border-t border-[#fff8e9]/10 pt-4 md:grid-cols-12 md:items-start">
+      <div class="md:col-span-5">
+        <HybridCore client:visible />
+      </div>
+      <div class="md:col-span-7">
+        <GraphicsControl preferences={preferences} client:load />
+      </div>
+    </div>
+  </section>
+
+  <section
+    class="grid grid-cols-1 gap-8 border-t border-[#fff8e9]/12 pt-8 md:grid-cols-12"
+    aria-label="Profil"
+  >
+    <article data-module-id="sys-01" class="space-y-2.5 md:col-span-7">
+      <p class="font-mono text-[11px] tracking-wider text-[#ffcb70]/85 uppercase">
+        Profil singkat
+      </p>
+      <h2 class="text-2xl font-bold tracking-tight text-[#fff8e9]">
+        Tentang Saya
+      </h2>
+      <p class="max-w-2xl text-sm leading-relaxed text-[#c2c2d6] sm:text-base">
+        Berawal dari rasa penasaran, saya senang mengeksplorasi teknologi baru,
+        memahami cara kerjanya, dan mengubahnya menjadi sesuatu yang berguna.
+        Belakangan ini, saya tertarik pada kecerdasan buatan dan keamanan siber.
+      </p>
+    </article>
+
+    <article
+      data-module-id="sys-02"
+      class="space-y-3 border-t border-[#fff8e9]/10 pt-5 md:col-span-5 md:border-t-0 md:border-l md:pt-0 md:pl-7"
+    >
+      <h2 class="text-lg font-bold tracking-tight text-[#fff8e9]">
+        Keahlian &amp; Minat
+      </h2>
+      <SkillsPanel projects={catalog.projects} client:visible />
+    </article>
+  </section>
+
+  <section
+    id="katalog-proyek"
+    data-module-id="sys-03"
+    tabindex="-1"
+    style="scroll-margin-top: 5rem"
+    aria-label="Katalog Proyek dan Aktivitas"
+    class="space-y-10 border-t border-[#fff8e9]/12 pt-8"
+  >
+    <ProjectCatalog catalog={catalog} client:load />
+    <ActivityPanel activity={activity} client:visible />
+  </section>
+
+  <section
+    data-module-id="sys-04"
+    aria-label="Pencapaian Pengunjung"
+    class="border-t border-[#fff8e9]/12 pt-7"
+  >
+    <AchievementsPanel client:load />
+  </section>
+
+  <section
+    data-module-id="sys-05"
+    aria-label="Terminal Interaktif"
+    class="border-t border-[#fff8e9]/12 pt-6"
+  >
+    <Terminal projects={catalog.projects} client:load />
+  </section>
+
+  <LightweightCursor client:idle />
+  <ScrollEffects client:idle />
+
+  <footer
+    data-module-id="sys-06"
+    class="flex flex-wrap items-center justify-between gap-4 border-t border-[#fff8e9]/12 pt-6 pb-4 text-sm text-[#c2c2d6]"
+  >
+    <div class="flex flex-wrap items-center gap-4">
+      <strong class="text-[#fff8e9]">Koneksi</strong>
+      <a
+        href="https://github.com/FajarDL"
+        target="_blank"
+        rel="noreferrer"
+        class="inline-flex min-h-[44px] items-center text-[#ffcb70] underline decoration-[#ffcb70]/35 underline-offset-4 hover:decoration-[#ffcb70]"
+      >
+        GitHub
+      </a>
+      <span aria-hidden="true">·</span>
+      <a
+        href="https://www.linkedin.com/in/fajar-daya-lutfiana-524550330/"
+        target="_blank"
+        rel="noreferrer"
+        class="inline-flex min-h-[44px] items-center text-[#ffcb70] underline decoration-[#ffcb70]/35 underline-offset-4 hover:decoration-[#ffcb70]"
+      >
+        LinkedIn
+      </a>
+    </div>
+    {visits && (
+      <p class="font-mono text-xs text-[#c2c2d6]">
+        Kunjungan · 7 hari terakhir — {visits.visits}
+      </p>
+    )}
+  </footer>
+</main>

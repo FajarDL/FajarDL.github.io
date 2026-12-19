@@ -1,0 +1,103 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('/visual/font/SpaceGrotesk_700Bold.woff') format('woff');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'DM Sans';
+  src: url('/visual/font/DMSans_400Regular.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'DM Sans';
+  src: url('/visual/font/DMSans_700Bold.woff') format('woff');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'DM Mono';
+  src: url('/visual/font/DMMono_400Regular.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg-base: #0c0d1c;
+  --bg-card: #13152a;
+  --bg-elevated: #1b1e38;
+  --border-subtle: rgba(255, 248, 233, 0.14);
+  --border-strong: rgba(255, 203, 112, 0.48);
+  --accent: #ffcb70;
+  --accent-soft: #ffcb70;
+  --text-primary: #fff8e9;
+  --text-secondary: #c2c2d6;
+  --cyan: #22d3ee;
+  --gold: #ffcb70;
+}
+
+html {
+  color-scheme: dark;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: 'DM Sans', system-ui, sans-serif;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(
+      circle at 82% 10%,
+      rgba(255, 203, 112, 0.08),
+      transparent 38%
+    ),
+    var(--bg-base);
+  color: var(--text-primary);
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: 'DM Mono', monospace;
+}
+
+@layer base {
+  a {
+    color: var(--accent);
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
