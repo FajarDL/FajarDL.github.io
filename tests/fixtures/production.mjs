@@ -41,7 +41,15 @@ const repo = {
 const catalog =
   process.env.SCENARIO === 'empty'
     ? []
-    : [repo, { ...repo, id: 999, name: 'Demo', topics: ['portfolio'] }]
+    : [
+        repo,
+        {
+          ...repo,
+          id: 999,
+          name: 'DataMiningAssociationRuleRecommendationEngineService',
+          topics: ['portfolio'],
+        },
+      ]
 globalThis.fetch = async (input, init) => {
   const url = new URL(input)
   if (url.hostname === 'api.cloudflare.com') {
