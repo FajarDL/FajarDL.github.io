@@ -111,6 +111,47 @@ test('metadata, katalog, sitemap dan 404 tanpa JavaScript', async ({
   await page.close()
 })
 
+// Hanya simulasi 'changed' yang menyediakan kedua proyek ini secara berurutan.
+if (release && process.env.SCENARIO === 'changed') {
+  test('Nama repositori panjang tetap di dalam kolom studi kasus', async ({
+    browser,
+  }) => {
+    const name = 'DataMiningAssociationRuleRecommendationEngineService'
+    const page = await browser.newPage({ javaScriptEnabled: false })
+    const checkWidths = async (selector: string) => {
+      for (const width of [320, 360, 390, 768, 1280, 1440, 1920]) {
+        await page.setViewportSize({ width, height: 844 })
+        await page.evaluate(() => document.fonts.ready)
+        const overflow = await page
+          .locator(selector)
+          .evaluateAll((elements) =>
+            [document.documentElement, ...elements].map(
+              (el) => el.scrollWidth - el.clientWidth,
+            ),
+          )
+        expect
+          .soft(Math.max(...overflow), selector + ' · ' + width + ' px')
+          .toBe(0)
+      }
+    }
+
+    await page.goto('/projects/timai-api/')
+    const next = page.getByRole('link', { name: 'Proyek berikutnya · ' + name })
+    await expect(next).toHaveAttribute('href', '/projects/repo-999/')
+    await checkWidths('main footer')
+    await next.click()
+    await page.reload()
+    await expect(page.locator('h1')).toHaveText(name)
+    await expect(page.locator('header')).toContainText(
+      'Repositori publik ' + name,
+    )
+    await checkWidths('h1, article header p')
+    await page.getByRole('link', { name: /Kembali ke katalog/ }).click()
+    await expect(page.locator('#katalog-proyek')).toBeInViewport()
+    await page.close()
+  })
+}
+
 test('hanya satu beacon di origin produksi, kegagalan pelacak tidak memblokir UI', async ({
   page,
   baseURL,
