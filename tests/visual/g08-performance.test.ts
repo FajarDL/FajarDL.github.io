@@ -44,14 +44,18 @@ describe('G08 performance & hydration behavior', () => {
     expect(isScrollMotionAllowed(getQualityState(), false)).toBe(true)
   })
 
-  it('G08-02: skips entrance animation for sections already visible or scrolled past', () => {
+  it('G08-02: skips entrance animation for sections already visible, partially visible, or scrolled past', () => {
     // 390x844 viewport with #katalog-proyek at top=99.5px
     expect(shouldAnimateSectionEntrance(99.5, 844)).toBe(false)
     // 1440x900 viewport with #katalog-proyek at top=99.58px
     expect(shouldAnimateSectionEntrance(99.58, 900)).toBe(false)
     // Section already scrolled above viewport
     expect(shouldAnimateSectionEntrance(-240, 900)).toBe(false)
-    // Section still below viewport threshold (92%)
+    // Partially visible near bottom edge (between 92% and 100% of viewport)
+    expect(shouldAnimateSectionEntrance(830, 900)).toBe(false)
+    expect(shouldAnimateSectionEntrance(899, 900)).toBe(false)
+    // Exactly at or below viewport bottom edge -> animate on scroll
+    expect(shouldAnimateSectionEntrance(900, 900)).toBe(true)
     expect(shouldAnimateSectionEntrance(920, 900)).toBe(true)
   })
 

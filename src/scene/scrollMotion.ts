@@ -13,5 +13,5 @@ export function shouldAnimateSectionEntrance(
   rectTop: number,
   viewportHeight: number,
 ): boolean {
-  return rectTop >= viewportHeight * 0.92
+  return rectTop >= viewportHeight
 }
