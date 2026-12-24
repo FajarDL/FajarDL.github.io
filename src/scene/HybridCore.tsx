@@ -644,7 +644,7 @@ export function HybridCore() {
       <span className="mt-2 font-mono text-[11px] font-semibold text-[#fff8e9]">
         Aktifkan inti sistem
       </span>
-      <span className="mt-0.5 flex min-h-[34px] items-center justify-center font-mono text-[11px] leading-snug text-[#ffcb70] lg:min-h-0">
+      <span className="mt-0.5 flex min-h-[3lh] items-center justify-center font-mono text-[11px] leading-snug text-[#ffcb70] min-[360px]:min-h-[2lh] md:min-h-[3lh] min-[900px]:min-h-[2lh]">
         {pulseCount > 0
           ? `Inti diaktifkan (${pulseCount}×) · ${statusText}`
           : statusText}

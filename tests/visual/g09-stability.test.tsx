@@ -25,7 +25,7 @@ describe('G09 status layout stability', () => {
     vi.unstubAllGlobals()
   })
 
-  it('reserves consistent status space in HybridCore and GraphicsControl across auto drop and recovery', () => {
+  it('reserves line-height-based status space in HybridCore and GraphicsControl across auto drop and recovery', () => {
     const prefs = {
       qualityRequested: 'auto' as const,
       qualityEffective: 'medium' as const,
@@ -35,11 +35,13 @@ describe('G09 status layout stability', () => {
     const ctrlHtml = renderToStaticMarkup(
       <GraphicsControl preferences={prefs} />,
     )
-    expect(coreHtml).toContain('min-h-[34px]')
-    expect(coreHtml).toContain('lg:min-h-0')
+    expect(coreHtml).toContain('min-h-[3lh]')
+    expect(coreHtml).toContain('min-[900px]:min-h-[2lh]')
+    expect(coreHtml).not.toContain('lg:min-h-0')
     expect(coreHtml).toContain('Mode efektif: Sedang')
-    expect(ctrlHtml).toContain('min-h-[2rem]')
-    expect(ctrlHtml).toContain('lg:min-h-0')
+
+    expect(ctrlHtml).toContain('min-h-[2lh]')
+    expect(ctrlHtml).not.toContain('lg:min-h-0')
     expect(ctrlHtml).toContain('Efektif: Sedang')
 
     expect(getQualityState().effective).toBe('medium')
