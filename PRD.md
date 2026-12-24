@@ -1,38 +1,19 @@
-# FajarDL System · Rencana produk
-Spesifikasi final 2.0 • 17 Desember 2026 • Mulai dari MASTER_PROMPT.md untuk implementasi.
+# Portofolio Fajar Daya Lutfiana · Keputusan produk 24 Desember 2026
+
+Fajar memilih B1 × B2 sebagai acuan sementara. Tahap 01–02 menyiapkan spesifikasi dan pekerjaan. Persetujuan tampilan akhir dan rilis tetap terpisah. Riwayat awal tersimpan pada commit 5d3a9f0.
 
 ## Tujuan
 
-Pengunjung segera mengenali Fajar Daya Lutfiana sebagai generalis teknologi, tertarik menggulir halaman, lalu bisa menilai karya dan menghubungi Fajar. Personal branding menjadi prioritas, dengan peluang karier dan kolaborasi sebagai manfaat tambahan.
+Pengunjung dapat menjawab tiga hal dengan cepat. Siapa Fajar, apa yang bisa ia buat dan di mana bukti karyanya? Gunakan bahasa Indonesia, tiga kemampuan yang dapat ditelusuri ke proyek nyata, dan kontak yang jelas. Tampilkan minat keamanan siber sebagai kegiatan belajar.
 
-## Keputusan Fajar
+## Ruang lingkup
 
-- Situs berbahasa Indonesia, ramah dan semi-formal. Beranda modular dan halaman tersendiri untuk setiap proyek. Tidak ada hero konvensional, avatar, foto pribadi, menu yang hanya memindahkan posisi gulir, tombol tema, suara, atau blog.
-- Sistem interaktif bernuansa simulasi dan manhwa. Mode gelap permanen, objek 3D abstrak, gulir imersif, kursor khusus ringan, indikator vertikal, pembuka adaptif, transisi antarlaman, delapan pencapaian dan terminal simulasi.
-- Tahap 06, nomor 1–5. Sinkronisasi hibrida, dasbor GitHub lengkap, kalender kontribusi, filter kategori serta teknologi, dan pencarian.
-- Tahap 06, nomor 6–10. Terminal lewat pintasan dan tombol tersembunyi, semua pencapaian, GitHub + LinkedIn + email, pembaruan terjadwal setiap enam jam, statistik kunjungan aktif sebagai target rilis.
-- Playground simulasi terpisah ditunda ke fase kedua. CV menyusul. Jangan menampilkan tautan kosong atau menciptakan data pengganti.
+- Beranda gelap dengan identitas dan gambar opsional di kiri, keahlian serta karya di kanan. Satu alur di ponsel. Nama sekali dan tanpa logo berulang. Baca DESIGN_SYSTEM.md dan CONTENT.md.
+- Gambar dikelola pemilik melalui berkas proyek. Pengunjung tidak memperoleh antarmuka edit. Tidak ada server unggah.
+- Beranda tidak lagi memakai Meja Fajar interaktif, Hybrid Core 3D, kontrol grafis, pencapaian, pengantar animasi atau angka kunjungan. Pertahankan opsi terminal tertutup dan heatmap ringkas bila sumber tersedia.
+- Semua karya tersedia tanpa membuka terminal. Tautan prioritas mengarah ke detail TimAI. Pertahankan rute, pencarian dan filter sekunder, riwayat kembali, akses langsung, SEO dan aksesibilitas. Sembunyikan CV, email dan konten yang belum diberikan.
+- Astro statis dan data GitHub tetap dipakai. Pertahankan pemisahan analitik produksi, validasi data, jadwal dan penanganan kegagalan. Jangan mengubah lingkungan produksi atau mengaktifkan analitik pada pratinjau.
 
-## Alur utama
+## Penerimaan
 
-1. Buka beranda. Nama, identitas dan cuplikan karya terlihat secepat mungkin. Ada petunjuk visual konten berikutnya.
-2. Telusuri minat dan keahlian, cari proyek, gabungkan filter. Buka studi kasus melalui URL yang dapat dibagikan.
-3. Kembali dengan pencarian, filter dan posisi gulir terjaga. Lanjutkan ke pengalaman dan kontak.
-4. Jika tertarik, lihat aktivitas GitHub atau temukan terminal dan pencapaian. Semua karya tetap dapat dibuka tanpa interaksi tambahan.
-
-## Keputusan arsitektur dan rilis
-
-| Pilihan | Ketentuan |
-|---|---|
-| 1A | Astro, TypeScript, React untuk komponen interaktif, Tailwind CSS, Three.js, GSAP dengan ScrollTrigger, Motion sesuai kebutuhan, Lucide. GitHub REST dan GraphQL, Cloudflare Web Analytics, GitHub Actions dan Pages, Vitest serta Playwright. |
-| 2C | Publikasikan satu angka kunjungan agregat. Dasbor lengkap hanya untuk pemilik. Dasbor aktivitas GitHub tetap publik. |
-| 3C | Kualitas grafis otomatis disertai kontrol manual. |
-| 4B | SEO lengkap untuk beranda dan semua halaman detail. |
-| 5A | Setiap perubahan yang masuk ke main memicu pengujian dan rilis otomatis bila lulus. |
-| 6B | Agent bebas menyempurnakan komposisi, gerak, bentuk inti dan detail antarmuka selama persyaratan utama dan identitas Fajar tetap utuh. |
-
-## Batas interpretasi
-
-Nama lengkap, bahasa, identitas, fitur, stack dan batas publikasi di atas sudah dipilih. Contoh teks, urutan, warna rinci, pintasan, periode tujuh hari untuk statistik dan target performa merupakan pilihan awal yang bisa ditingkatkan. Laporkan perubahan dan alasannya. Data pribadi dan pencapaian harus bersumber dari pemilik atau bukti publik yang relevan.
-
-Rilis pertama mencakup semua fitur Tahap 01–07 kecuali konten yang belum tersedia dan Playground. Jika akses layanan belum tersedia, laporkan integrasi tertunda secara spesifik. Jangan menganggap implementasi lokal sebagai bukti rilis produksi.
+G10 menyiapkan tampilan, C09 menghubungkan data serta rute, I03 memeriksa versi terintegrasi. Tunjukkan hasil kepada Fajar untuk evaluasi privat. PR rilis #44 tetap terpisah. Tidak ada izin menggabungkan PR, mengubah main, Pages atau akses situs dalam tahap perencanaan.

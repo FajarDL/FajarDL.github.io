@@ -19,9 +19,9 @@ Buka hasil build di browser. Lihat layar pertama pada 390 dan 1440 piksel sebelu
 
 ## 2. Tentukan komposisi sebelum menulis komponen
 
-Untuk rancangan baru atau perubahan besar, buat dua sketsa singkat yang berbeda dalam urutan baca, skala dan penggunaan ruang. Gunakan isi nyata. Pilih satu dengan membandingkan kejelasan identitas, kemudahan membuka proyek, dan kekhasan pada ponsel. Kerjakan pilihan itu sampai tuntas jika penugasan mencakup implementasi. Tidak perlu menunggu pilihan tambahan kecuali diminta Fajar.
+Untuk B1 × B2 komposisi sudah dipilih. Untuk rancangan lain yang belum dipilih, buat dua sketsa singkat yang berbeda dalam urutan baca, skala dan penggunaan ruang. Gunakan isi nyata. Pilih satu dengan membandingkan kejelasan identitas, kemudahan membuka proyek, dan kekhasan pada ponsel. Kerjakan pilihan itu sampai tuntas jika penugasan mencakup implementasi. Tidak perlu menunggu pilihan tambahan kecuali diminta Fajar.
 
-Pertahankan batas produk. Situs gelap permanen, berbahasa Indonesia, tanpa hero konvensional, foto, avatar, menu gulir atau tombol tema. Modul adalah pengelompokan fungsi. Gunakan ruang kosong, perbedaan ukuran huruf, perataan dan garis pemisah untuk membedakannya. Gunakan kotak bila ada alasan, misalnya satu kelompok kontrol atau pratinjau yang berdiri sendiri. Jangan menyalin satu susunan modul ke semua halaman.
+Pertahankan batas produk. Situs gelap permanen, berbahasa Indonesia, tanpa hero konvensional atau tombol tema. Untuk B1 × B2 gunakan navigasi ringkas dan gambar statis yang dikelola Fajar. Modul adalah pengelompokan fungsi. Gunakan ruang kosong, perbedaan ukuran huruf, perataan dan garis pemisah untuk membedakannya. Gunakan kotak bila ada alasan, misalnya satu kelompok kontrol atau pratinjau yang berdiri sendiri. Jangan menyalin satu susunan modul ke semua halaman.
 
 ## 3. Bentuk identitas dari karya
 
@@ -30,8 +30,8 @@ Pertahankan batas produk. Situs gelap permanen, berbahasa Indonesia, tanpa hero 
 - Ambil inspirasi manhwa dari perbedaan ukuran panel, jeda antaradegan, atau cara detail terungkap saat menggulir. Pilih satu teknik yang membantu cerita. Pertahankan teks sebagai HTML dan jangan meniru tokoh atau adegan.
 - Gunakan label teknis untuk informasi yang benar-benar teknis. Baca semua judul keras-keras. Ganti kalimat yang dapat ditempel di profil siapa pun dengan keputusan proyek yang konkret. Hapus pengulangan antara judul, tag, ringkasan, dan tombol.
 - Periksa font yang sungguh dimuat dan tampil di browser. Periksa pemenggalan nama, panjang baris, serta kontras tautan pada keadaan normal dan fokus. Variasikan bobot dan ukuran sesuai fungsi. Jaga teks sekunder tetap terbaca.
-- Uji tanpa gradien, cahaya, animasi dan WebGL. Jika hierarki runtuh, perbaiki susunan dahulu. Setiap gerakan perlu memberi orientasi, menunjukkan hubungan atau menanggapi tindakan. Pertahankan reduced motion, mode rendah dan akses keyboard.
-- Pertahankan tautan studi kasus, pencarian, state saat kembali, label aksesibel, indikator fokus, lencana dan kontrol grafis yang sudah berfungsi. Periksa juga data kosong dan tautan panjang. Jangan mengganti konten yang belum tersedia dengan angka atau status rekaan.
+- Uji tanpa gradien, cahaya, animasi dan WebGL. Jika hierarki runtuh, perbaiki susunan dahulu. Setiap gerakan perlu memberi orientasi, menunjukkan hubungan atau menanggapi tindakan. Pertahankan reduced motion dan akses keyboard.
+- Pertahankan tautan studi kasus, pencarian, state saat kembali, label aksesibel, indikator fokus, terminal tertutup dan heatmap ringkas bila tersedia. Periksa juga data kosong dan tautan panjang. Jangan mengganti konten yang belum tersedia dengan angka atau status rekaan.
 
 ## 4. Uji dan perbaiki
 
