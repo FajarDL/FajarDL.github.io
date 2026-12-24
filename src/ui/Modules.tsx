@@ -781,9 +781,9 @@ export function GraphicsControl({ preferences }: { preferences: Preferences }) {
 
   return (
     <div className="space-y-2 rounded-xl border border-[#ffcb70]/15 bg-[#0c0d1c]/75 px-3.5 py-2.5 text-xs text-[#c2c2d6]">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-col gap-1 lg:flex-row lg:items-baseline lg:justify-between lg:gap-2">
         <span>Kualitas grafis</span>
-        <span className="font-mono text-[#ffcb70]">
+        <span className="min-h-[2lh] font-mono leading-snug text-[#ffcb70]">
           Efektif: {effectiveLabel}
           {quality.reason ? ` (${quality.reason})` : ''}
         </span>
