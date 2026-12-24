@@ -1,36 +1,51 @@
-# Tampilan dan interaksi
+# Portofolio Fajar Daya Lutfiana · B1 × B2
 
-## Tata letak
+Acuan visual 24 Desember 2026 · D09 · C08 → G10 → C09 → I03
 
-Header ringkas dengan merek. Di detail proyek sediakan tautan kembali. Beranda langsung berisi modul dengan ukuran bervariasi. Hindari pembuka layar penuh. Pada desktop, gabungkan kartu identitas, cuplikan satu proyek nyata dan Hybrid Core. Pada ponsel, prioritaskan nama dan karya di atas dekorasi. Jangan sembunyikan konten di balik layar pemuatan.
+Dalam satu layar, pengunjung perlu mengenali Fajar, memahami apa yang ia buat dan menemukan contoh karyanya. Pertahankan keterbacaan B1 dan sentuhan personal B2. [Acuan HTML mandiri](docs/kolaborasi/c08/index.html) memperlihatkan komposisi. Untuk tautan, perilaku dan urutan implementasi ikuti dokumen ini. Situs saat ini masih memakai desain lama.
 
-Urutan usulan — SYS.00 Ikhtisar, SYS.01 Tentang Saya, SYS.02 Keahlian, SYS.03 Proyek beserta aktivitas GitHub, SYS.04 Perjalanan, SYS.05 Pencapaian, SYS.06 Koneksi. Sembunyikan kartu kosong tanpa menyisakan lubang.
+## Hal pertama yang dilihat pengunjung
 
-## Visual
+| Area | Layar lebar | Ponsel |
+|---|---|---|
+| Identitas | Kiri, satu H1 dua baris. Nama lengkap, Software Developer, pengantar, minat belajar, GitHub dan LinkedIn | Satu alur. Ringkas paragraf tanpa mengubah klaim. Tampilkan tautan Proyek sebelum ilustrasi |
+| Keahlian | Kanan atas sejajar nama. Tiga baris, ikon garis, bukti kemampuan dan teknologi | Susun teknologi di bawah penjelasan. Hindari pemotongan label |
+| Karya | TimAI API sebagai sorotan, tiga tautan ringkas, lalu aktivitas GitHub | Urutan sama. Singkirkan diagram jika mengurangi ruang baca |
+| Navigasi | Keahlian, Proyek, Kontak di kanan atas | Tiga tautan ringkas yang dapat membungkus. Hindari menu kosong atau kolom kedua |
 
-Mode gelap permanen. Usulan warna latar #0D0D16, kartu #151522, permukaan terangkat #211E35, aksen #8B5CF6, judul sorot #B9A3FF, teks #F5F5FA dan sekunder #A6A4BC. Gunakan sian dan emas secukupnya. Utamakan kartu solid untuk membaca dan kaca transparan untuk dekorasi. Radius 18–24 piksel. Space Grotesk untuk judul, Plus Jakarta Sans untuk isi dan JetBrains Mono untuk label teknis. Uji kontras pada latar sebenarnya.
+Nama lengkap muncul sekali pada beranda. Tanpa logo matahari, pengulangan FajarDL, header besar, avatar otomatis, sidebar duplikat, hero layar penuh atau pengubah tema. Kontak mengarah ke kelompok GitHub dan LinkedIn. Semua target dapat dijangkau dengan Tab. Pastikan fokus tidak tertutup.
 
-## Gerak
+## Ukuran dan warna
 
-- Kunjungan pertama ke beranda memunculkan garis antarmuka, partikel dan modul dalam sekitar 1,5 detik. Simpan penanda lokal. Refresh, kunjungan ulang dan kembali dari proyek langsung menampilkan konten. Jangan menunda input.
-- Hybrid Core memadukan kaca, partikel dan rangka garis. Bentuk abstrak berubah mengikuti gulir, merespons penunjuk dan menghasilkan gelombang saat disentuh. Beri kontrol keyboard setara. Gunakan satu adegan dan hentikan render saat tidak terlihat.
-- Gulir alami mengurai inti menjadi partikel, mengelompokkan keahlian, lalu menonjolkan proyek dan garis perjalanan. Inti terbentuk kembali di koneksi. Indikator progres vertikal di tepi tidak menutup konten.
-- Transisi antarlaman berupa garis pemindaian singkat. Pada perangkat sentuh gunakan interaksi ketuk. Kursor titik dan lingkaran ringan khusus pointer presisi, pertahankan kursor teks, fokus dan perilaku tautan.
-- Hormati prefers-reduced-motion. Gunakan bentuk statis jika WebGL gagal. Matikan efek mahal jika performa turun. Sediakan cara menghentikan gerak terus-menerus. Tanpa suara.
+- Gunakan lebar isi maksimum 1160 px dengan margin otomatis. Titik awal CSS dari acuan adalah 91% lebar layar, kolom profil 40%, jarak 7%, dan sisa ruang untuk karya. Di bawah atau tepat 760 px gunakan satu kolom selebar 89%. Ubah ambang bila teks bertabrakan. Jangan membuat dua area gulir vertikal.
+- Warna dasar `#0A0E10`, utama `#F7F7F4`, sekunder `#BDC6C7`, aksen mint `#86F5D2`, garis dekoratif `#303A3D`. Warna hangat cukup pada ilustrasi. Fokus terlihat jelas dengan garis mint dan jarak dari elemen.
+- DM Sans lokal 400/700. Nama 48–78 px di desktop dan 42–58 px di ponsel. Judul bagian 30–41 px, isi 16–18 px, label teknis monospace 14–15 px. Gunakan rem, tinggi baris nyaman dan pemenggalan aman untuk URL panjang. Utamakan ruang kosong dan garis tipis antarbaris.
+- Tanpa pembuka animasi, partikel, kursor khusus, WebGL, kontrol grafis, panel pencapaian atau statistik pengunjung di beranda. Respons fokus, ketuk dan hover cukup halus. Hormati prefers-reduced-motion. Isi utama bisa digunakan tanpa JavaScript.
 
-## Kontrol grafis
+## Identitas yang dapat diganti Fajar
 
-Letakkan tombol “Kualitas grafis” yang mudah ditemukan di modul inti. Gunakan kontrol aksesibel berisi Otomatis, Tinggi, Sedang dan Rendah. Tampilkan mode efektif. Jangan mengembalikan menu di tengah header atau mengganti kontrol ini menjadi pengubah tema.
+Gunakan ilustrasi gim dan jaringan dari [profil.png](docs/kolaborasi/c08/profil.png), di bawah tautan sosial. Ini ilustrasi minat, wajahnya tidak mewakili identitas pemilik. Di situs Astro, Gemini menempatkan satu salinan di `public/visual/profil.png`. Tampilkan melalui `/visual/profil.png` dengan ruang 4∶3, object-fit contain, lebar maksimum kolom dan tinggi maksimum 380 px. Di ponsel batasi hingga 185 px atau pindahkan setelah karya jika menggeser keahlian terlalu jauh. Dekorasi memakai alt kosong. Bila gambar tidak tersedia, tautan dan konten tetap terbaca.
 
-| Mode | Tampilan dan interaksi |
-|---|---|
-| Otomatis | Mulai konservatif. Ukur kelancaran nyata dan sesuaikan detail bertahap. Hindari perpindahan berulang saat nilai berada di batas. |
-| Tinggi | Inti kaca, partikel dan rangka garis lengkap. Batasi resolusi render dan gunakan satu kanvas. |
-| Sedang | Sederhanakan material dan geometri, kurangi partikel serta paralaks, pertahankan transisi utama. |
-| Rendah | Ilustrasi abstrak statis, kartu solid, kursor standar. Terminal, interaksi inti via tombol dan semua lencana tetap berfungsi. |
+Fajar mengganti PNG di sumber dengan nama yang sama melalui alur branch dan PR. Gunakan hanya gambar yang memang boleh dilihat publik. Acuan asli 1448 × 1086. Pertimbangkan optimasi ukuran saat implementasi dan catat selisih byte. Jangan menambahkan pemilih berkas, unggah, simpan, unduh aset, panel admin atau kontrol edit di halaman. Tidak ada layanan tulis baru.
 
-Pilihan manual menggantikan penyesuaian otomatis. Ingat pilihan lokal, sediakan jalan kembali ke Otomatis dan tangani penyimpanan yang tidak tersedia. Pengaturan minim gerak tetap dipatuhi di semua mode. Jika WebGL hilang, gunakan tampilan statis dan jelaskan alasannya. Jangan jalankan dua mesin animasi pada properti yang sama. Bersihkan listener, animasi dan resource GPU saat keluar dari halaman.
+## Keahlian yang bisa dibuktikan
 
-## Contoh tata letak untuk pratinjau
+| Bidang | Kalimat | Teknologi | Tujuan |
+|---|---|---|---|
+| AI & Otomasi | Menghubungkan bot Discord dengan Gemini. | Python · Gemini | /projects/discord-bot/ |
+| Backend | Membangun API untuk mengelola agen AI. | Laravel · PHP | /projects/timai-api/ |
+| Frontend | Merancang antarmuka web yang responsif. | React · TypeScript | /projects/si-rotasi/ atau /projects/bacabaca/ |
 
-Pada desktop, gunakan bidang 12 kolom dengan panel identitas dan cuplikan karya yang bersebelahan dengan inti. Tampilkan awal modul berikutnya agar pengunjung memahami arah gulir. Di ponsel, tampilkan identitas ringkas dan satu tindakan membuka karya sebelum area 3D. Saat bergulir ke daftar karya, prioritaskan keterbacaan dan hentikan gerak dekorasi yang lewat di belakang teks.
+Gunakan data yang benar-benar tersedia. Jangan tampilkan tautan yang kehilangan tujuan. Keamanan siber disebut sebagai bidang yang dipelajari. Hindari persentase kemahiran, testimoni, riwayat kerja dan angka yang belum dikonfirmasi.
+
+## Dari beranda ke karya
+
+1. Pertahankan `#katalog-proyek` untuk tautan Proyek dan tujuan kembali. Taruh TimAI API di awal. Gunakan pertanyaan “Berapa biaya tiap agen AI?” dan keterangan “TimAI mencatat penggunaan token dan estimasi biaya per agen.” Diagram tiga jalur ke satu basis data hanya ilustrasi dan boleh dihilangkan.
+2. Judul karya membuka studi kasus lokal. Tautan sumber GitHub diberi label terpisah. Mockup statis hanya memperagakan komposisi dan tautan repo. Pada aplikasi, pertahankan keempat slug, proyek tambahan hasil sinkronisasi dan URL yang telah dibagikan.
+3. Ringkas Bot Discord, SI-ROTASI dan BacaBaca menjadi baris judul dan ringkasan. Jika pencarian dan filter diperlukan, sediakan dalam satu panel sekunder yang dapat dilipat. Pertahankan hasil, fokus, posisi baca dan kondisi kosong saat kembali.
+4. Detail memakai tipografi dan warna yang sama. Urutan minimum mencakup kembali ke katalog, judul, masalah, solusi, teknologi dan sumber. Uji URL langsung, refresh dan kembali.
+5. Heatmap ringkas setelah karya, dengan padanan teks bila ada data. Sembunyikan jika data tidak tersedia. Terminal lokal tetap tertutup dan dapat ditemukan lewat kendali kecil yang dapat diakses keyboard maupun sentuhan. Esc memulihkan fokus. Hapus perintah lencana beserta petunjuknya. Tidak ada shell atau eksekusi bebas.
+
+## Bukti penerimaan
+
+Pada 320, 360, 390, 768, 1280, 1440 dan 1920 px, cek ukuran teks, urutan baca dan luapan horizontal. Uji zoom 200%, fokus, sentuhan, minim gerak, gambar hilang, aset lambat, data kosong dan judul panjang. Lampirkan sebelum/sesudah 390 dan 1440 px dengan ukuran viewport setara dan SHA. Bedakan hasil uji nyata dari target. Syarat integrasi ada di IMPLEMENTATION_PLAN.md.

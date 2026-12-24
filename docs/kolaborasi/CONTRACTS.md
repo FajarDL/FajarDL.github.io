@@ -10,7 +10,7 @@ Kesepakatan awal yang diterjemahkan ChatGPT menjadi tipe dan fixture pada C01. N
 | Catalog | projects[], activeCategories[], activeTechnologies[], query dan hasil turunan. Pencarian tanpa membedakan kapitalisasi. Di dalam kelompok filter gunakan OR, antar kelompok dan teks gunakan AND. |
 | Activity | status, fetchedAt, publicRepos, stars, languages[], recent[], calendar[]. Hari berisi tanggal ISO dan count. Data tidak tersedia dibedakan dari nol. |
 | PublicVisits | visits, periodStart, periodEndExclusive, updatedAt dan estimated. Opsional jika belum ada data sah. Tujuh hari WIB penuh, tidak termasuk hari berjalan. UI tidak menerima data dasbor privat. |
-| Preferences | qualityRequested = auto, high, medium atau low. qualityEffective = high, medium atau low. Simpan hanya pilihan pengguna. Hormati reduced motion dan ketersediaan WebGL. |
+| Preferences | Props grafis lama diterima selama migrasi. Jangan pasang kontrol atau WebGL. Hapus kontrak lama hanya sesudah migrasi konsumen. |
 
 - Slug awal timai-api, si-rotasi, discord-bot dan bacabaca. Sumber, deskripsi dan nama repo mengikuti CONTENT.md. Setiap halaman detail di /projects/{slug}/ punya tautan kembali ke daftar.
 - C01 menyediakan fixture dari TimAI API, daftar kosong, kondisi loading, kesalahan dan versi data lama. Gunakan fixture sintetis hanya di pengujian, tidak disertakan dalam rilis. C02 menambahkan empat proyek di data publik. C03 melengkapi fixture API.
@@ -18,26 +18,14 @@ Kesepakatan awal yang diterjemahkan ChatGPT menjadi tipe dan fixture pada C01. N
 
 ## Batas halaman, perilaku dan visual
 
-1. ChatGPT membuat halaman Astro yang meneruskan data serializable ke komponen UI. C01 menetapkan nama ekspor dan props untuk beranda, detail, katalog, aktivitas, terminal dan kontrol grafis. Sediakan render dasar serta adapter contoh untuk pencarian, status dan perintah sebelum Gemini mulai menggunakannya.
+1. ChatGPT membuat halaman Astro yang meneruskan data serializable ke komponen UI. C01 menetapkan nama ekspor dan props untuk beranda, detail, katalog, aktivitas dan terminal. Sediakan render dasar serta adapter contoh untuk pencarian, status dan perintah sebelum Gemini mulai menggunakannya.
 2. Gemini mengembangkan markup dan tata letak berdasarkan tipe. Pertahankan tautan HTML pada kartu. Gunakan tombol untuk aksi. Jangan melewatkan callback JavaScript dari halaman statis ke komponen React yang dihidrasi. Adapter React mengambil fungsi dari modul client milik ChatGPT. Satu pemilik state per fungsi. Gunakan event browser bernama jika harus melintasi komponen terpisah.
 3. ChatGPT menyimpan kategori, teknologi, teks pencarian, fokus dan posisi gulir saat membuka detail. Gemini memberikan id stabil pada kartu berdasarkan slug dan mengatur tampilan fokus. Kembalikan fokus ke kartu asal, atau ke judul daftar bila proyek tidak ada lagi.
-4. Gemini mengukur kemampuan render dan menjalankan mode efektif. ChatGPT menyimpan pilihan manual dan penanda kunjungan secara lokal. Fallback statis mempertahankan tombol interaksi inti.
+4. Gemini memastikan profil dan tautan proyek tetap terbaca jika gambar gagal dimuat. ChatGPT menguji navigasi tanpa JavaScript. Tidak ada kontrol kualitas grafis dalam alur baru.
 
-## Peristiwa lencana
+## Migrasi B1 × B2
 
-Semua nama di bawah adalah peristiwa lokal di browser. Jangan kirimkan isinya ke analitik. ChatGPT memiliki reducer, deduplikasi dan penyimpanan. Gemini menampilkan hasil. Gunakan nama lencana di TECHNICAL_SPEC.md.
-
-| Peristiwa | Pengirim | Kriteria |
-|---|---|---|
-| core:activate | Gemini | Aktivasi dengan klik, ketuk atau keyboard pada versi 3D maupun statis. |
-| skill:open | Gemini | Tiga ID keahlian berbeda. |
-| module:seen | Gemini | Semua ID modul yang benar-benar dirender. |
-| project:view | ChatGPT | Satu detail sah untuk Pemburu Proyek. Semua slug tersedia untuk Kolektor. Cegah pemberian otomatis saat daftar kosong. |
-| terminal:open | Gemini | Terminal terlihat melalui salah satu jalur masuk. |
-| command:accepted | ChatGPT | Lima nama perintah valid yang berbeda. Jangan simpan argumen mentah. |
-| session:return | ChatGPT | Sesi berikutnya setelah kunjungan sebelumnya. Refresh dalam sesi yang sama tidak dihitung. |
-
-Kirim status lencana baru hanya satu kali per ID. Gemini menampilkan pemberitahuan singkat yang tidak menahan fokus. Jika penyimpanan tidak tersedia, gunakan state sesi tanpa menjanjikan persistensi.
+G10 memakai tipe yang ada. C09 memilih komponen baru saat menghubungkan halaman. Jangan mewajibkan lencana atau state grafis untuk membuka tautan dan terminal. Lepas pemicu, bantuan achievements dan pembacaan preferensi yang tidak dipakai tanpa menghapus data lokal lain. Uji pemulihan katalog, keyboard dan daftar kosong sebelum membersihkan adapter lama.
 
 ## Contoh perubahan lintas agent
 

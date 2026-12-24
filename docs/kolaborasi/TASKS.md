@@ -1,5 +1,18 @@
 # Peta pekerjaan · FajarDL System
 
+## B1 × B2 · Urutan aktif
+
+| ID | Prasyarat | Branch usulan | Penulis dan hasil |
+|---|---|---|---|
+| [C08 #49](https://github.com/FajarDL/FajarDL.github.io/issues/49) | Acuan Fajar | chatgpt/c08-b1-b2 | ChatGPT · Dokumentasi dan acuan |
+| [G10 #50](https://github.com/FajarDL/FajarDL.github.io/issues/50) | C08 | gemini/g10-b1-b2 | Gemini · Komponen tampilan terisolasi dan tes visual |
+| [C09 #51](https://github.com/FajarDL/FajarDL.github.io/issues/51) | G10 | chatgpt/c09-b1-b2 | ChatGPT · Integrasi, rute dan tes perilaku |
+| [I03 #52](https://github.com/FajarDL/FajarDL.github.io/issues/52) | C09 | chatgpt/i03-b1-b2 | ChatGPT · Bukti integrasi dengan review visual Gemini |
+
+Lihat [acuan dan arahan G10](c08/README.md). Status aktual mengikuti issue masing-masing. Basis setiap tugas adalah develop terbaru setelah prasyarat masuk. I03 mendahului keputusan rilis R01.
+
+## Riwayat rencana 2.0
+
 C berarti ChatGPT dan G berarti Gemini. Satu baris adalah satu tugas. ID I dan R dikoordinasikan ChatGPT dengan tinjauan Gemini. Kolom prasyarat berisi ID yang harus sudah terintegrasi. Setiap pasangan di putaran yang sama bisa berjalan paralel. Ini rencana, belum ada tugas yang dikerjakan atau Issue yang dibuat.
 
 | ID | Prasyarat | Branch | Hasil untuk dinilai |

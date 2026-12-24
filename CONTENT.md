@@ -3,11 +3,13 @@
 ## Ikhtisar
 
 **Fajar Daya Lutfiana**  
-Generalis teknologi • AI dan keamanan siber
+Software Developer
 
-Berawal dari rasa penasaran, saya senang mengeksplorasi teknologi baru, memahami cara kerjanya, dan mengubahnya menjadi sesuatu yang berguna.
+Saya suka membuat alat untuk masalah yang saya temui sendiri, dari membagi giliran penanggung jawab mata kuliah sampai memantau biaya AI.
 
-Tautan utama pada kartu proyek membuka studi kasus. Label merek ringkas FajarDL.
+Saat ini saya sedang mendalami keamanan siber.
+
+Tautan utama setiap karya membuka studi kasus. Tampilkan nama sekali di beranda. Gunakan GitHub dan LinkedIn di bawah pengantar.
 
 ## Tentang saya
 
@@ -28,7 +30,7 @@ Usulan sorotan pertama adalah TimAI API karena berkaitan langsung dengan minat A
 
 ## Keahlian, pengalaman, pencapaian
 
-Tampilkan teknologi yang terhubung ke proyek. Gunakan kategori utama, pernah digunakan dan sedang dipelajari hanya jika tingkatnya dikonfirmasi. AI dan keamanan siber merupakan minat. Jangan menyimpulkan keahlian dari persentase kode. Pengalaman organisasi, periode, peran, sertifikat dan tautan verifikasi masih menunggu data. Sembunyikan modul kosong. Bedakan sertifikat Fajar dari lencana interaktif pengunjung.
+Tampilkan teknologi yang terhubung ke proyek. Gunakan kategori utama, pernah digunakan dan sedang dipelajari hanya jika tingkatnya dikonfirmasi. AI dan keamanan siber merupakan minat. Jangan menyimpulkan keahlian dari persentase kode. Pengalaman organisasi, periode, peran, sertifikat dan tautan verifikasi masih menunggu data. Sembunyikan modul kosong. Beranda tidak menampilkan lencana pengunjung.
 
 ## Koneksi
 
