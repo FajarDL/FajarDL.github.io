@@ -31,12 +31,19 @@ const sampleActivity: Activity = {
 }
 
 describe('G10 B1 x B2 components', () => {
-  it('renders PortfolioHomeB1B2 with single name, profil.png, TimAI featured, and no removed UI', () => {
+  it('renders PortfolioHomeB1B2 with skill links, collapsible filter, and no visitor stats or removed UI', () => {
     const html = renderToStaticMarkup(
       <PortfolioHomeB1B2
         name="Fajar Daya Lutfiana"
         catalog={sampleCatalog}
         activity={sampleActivity}
+        visits={{
+          visits: 123,
+          periodStart: '2026-12-01',
+          periodEndExclusive: '2026-12-24',
+          updatedAt: '2026-12-24',
+          estimated: false,
+        }}
         preferences={{ qualityRequested: 'auto', qualityEffective: 'medium' }}
       />,
     )
@@ -46,12 +53,18 @@ describe('G10 B1 x B2 components', () => {
     expect(html).toContain('/visual/profil.png')
     expect(html).toContain('TimAI API')
     expect(html).toContain('/projects/timai-api/')
+    expect(html).toContain('/projects/discord-bot/')
+    expect(html).toContain('/projects/si-rotasi/')
     expect(html).toContain('SI-ROTASI')
     expect(html).toContain('Bot Tanya Jawab Discord')
     expect(html).toContain('BacaBaca')
-    expect(html).toContain('role="grid"')
-    expect(html).toContain('role="row"')
-    expect(html).toContain('role="gridcell"')
+    expect(html).toContain('b1b2-heatmap-row')
+    expect(html).toContain('0</span>')
+    expect(html).toContain('1–2</span>')
+    expect(html).toContain('3–5</span>')
+    expect(html).toContain('6+</span>')
+    expect(html).toContain('b1b2-filter-details')
+    expect(html).not.toContain('Kunjungan tercatat')
 
     // Removed elements must not appear
     expect(html).not.toContain('HybridCore')
@@ -60,7 +73,7 @@ describe('G10 B1 x B2 components', () => {
     expect(html).not.toContain('Kontak Pertama')
   })
 
-  it('handles empty catalog and unavailable activity gracefully', () => {
+  it('handles empty catalog and hides unavailable activity gracefully', () => {
     const html = renderToStaticMarkup(
       <PortfolioHomeB1B2
         name="Fajar Daya Lutfiana"
@@ -76,8 +89,8 @@ describe('G10 B1 x B2 components', () => {
     )
 
     expect(html).toContain('Belum ada proyek yang ditampilkan.')
-    expect(html).toContain('Aktivitas belum tersedia.')
     expect(html).not.toContain('role="grid"')
+    expect(html).not.toContain('id="aktivitas"')
   })
 
   it('renders long project titles and CaseStudyDetailB2 with back link', () => {

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import type {
   Activity,
   DetailProps,
@@ -11,12 +11,11 @@ import { activitySummary } from '../lib/adapters'
 import { useCatalog } from '../lib/catalog'
 import { interactions } from '../lib/interactions'
 
-function heatLevel(count: number): 0 | 1 | 2 | 3 | 4 {
+function heatLevel(count: number): 0 | 1 | 2 | 3 {
   if (count <= 0) return 0
   if (count <= 2) return 1
   if (count <= 5) return 2
-  if (count <= 9) return 3
-  return 4
+  return 3
 }
 
 export function MinimalHeatmapB1B2({ activity }: { activity: Activity }) {
@@ -45,11 +44,11 @@ export function MinimalHeatmapB1B2({ activity }: { activity: Activity }) {
   const safeIdx = days.length > 0 ? Math.min(activeIdx, days.length - 1) : 0
   const activeDay = days[safeIdx]
 
-  const moveFocus = (next: number) => {
-    if (days.length === 0) return
-    const clamped = Math.max(0, Math.min(days.length - 1, next))
-    setActiveIdx(clamped)
-    cellRefs.current[clamped]?.focus()
+  const moveTo = (rowIdx: number, colIdx: number) => {
+    const target = weeks[colIdx]?.[rowIdx]
+    if (!target) return
+    setActiveIdx(target.idx)
+    cellRefs.current[target.idx]?.focus()
   }
 
   return (
@@ -69,8 +68,8 @@ export function MinimalHeatmapB1B2({ activity }: { activity: Activity }) {
               aria-label="Kalender kontribusi GitHub 12 bulan"
             >
               {Array.from({ length: 7 }, (_, rowIdx) => (
-                <div key={rowIdx} role="row" style={{ display: 'contents' }}>
-                  {weeks.map((week) => {
+                <div key={rowIdx} role="row" className="b1b2-heatmap-row">
+                  {weeks.map((week, colIdx) => {
                     const cell = week[rowIdx]
                     if (!cell) return null
                     const isCurrent = cell.idx === safeIdx
@@ -92,16 +91,16 @@ export function MinimalHeatmapB1B2({ activity }: { activity: Activity }) {
                         onKeyDown={(e) => {
                           if (e.key === 'ArrowRight') {
                             e.preventDefault()
-                            moveFocus(cell.idx + 7)
+                            moveTo(rowIdx, colIdx + 1)
                           } else if (e.key === 'ArrowLeft') {
                             e.preventDefault()
-                            moveFocus(cell.idx - 7)
+                            moveTo(rowIdx, colIdx - 1)
                           } else if (e.key === 'ArrowDown') {
                             e.preventDefault()
-                            moveFocus(cell.idx + 1)
+                            moveTo(rowIdx + 1, colIdx)
                           } else if (e.key === 'ArrowUp') {
                             e.preventDefault()
-                            moveFocus(cell.idx - 1)
+                            moveTo(rowIdx - 1, colIdx)
                           }
                         }}
                       />
@@ -118,33 +117,34 @@ export function MinimalHeatmapB1B2({ activity }: { activity: Activity }) {
                 : ''}
             </span>
             <div className="b1b2-legend" aria-label="Legenda kontribusi">
-              <span>0</span>
-              <span
-                className="b1b2-legend-swatch"
-                style={{ background: '#161d20' }}
-                title="0 kontribusi"
-              />
-              <span
-                className="b1b2-legend-swatch"
-                style={{ background: '#1f4d43' }}
-                title="1–2 kontribusi"
-              />
-              <span
-                className="b1b2-legend-swatch"
-                style={{ background: '#358c78' }}
-                title="3–5 kontribusi"
-              />
-              <span
-                className="b1b2-legend-swatch"
-                style={{ background: '#5bc6ab' }}
-                title="6–9 kontribusi"
-              />
-              <span
-                className="b1b2-legend-swatch"
-                style={{ background: 'var(--mint)' }}
-                title="10+ kontribusi"
-              />
-              <span>6+</span>
+              <span className="b1b2-legend-item">
+                <span
+                  className="b1b2-legend-swatch"
+                  style={{ background: '#161d20' }}
+                />
+                <span>0</span>
+              </span>
+              <span className="b1b2-legend-item">
+                <span
+                  className="b1b2-legend-swatch"
+                  style={{ background: '#1f4d43' }}
+                />
+                <span>1–2</span>
+              </span>
+              <span className="b1b2-legend-item">
+                <span
+                  className="b1b2-legend-swatch"
+                  style={{ background: '#358c78' }}
+                />
+                <span>3–5</span>
+              </span>
+              <span className="b1b2-legend-item">
+                <span
+                  className="b1b2-legend-swatch"
+                  style={{ background: 'var(--mint)' }}
+                />
+                <span>6+</span>
+              </span>
             </div>
           </div>
         </>
@@ -165,9 +165,11 @@ export function SecondaryTerminalB1B2({
   projects,
   open: controlledOpen,
   onOpenChange,
+  returnFocusRef,
 }: TerminalProps & {
   open?: boolean
   onOpenChange?: (next: boolean) => void
+  returnFocusRef?: RefObject<HTMLButtonElement | null>
 }) {
   const [internalOpen, setInternalOpen] = useState(false)
   const isControlled = typeof controlledOpen === 'boolean'
@@ -189,6 +191,13 @@ export function SecondaryTerminalB1B2({
   const triggerRef = useRef<HTMLButtonElement | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
 
+  const restoreFocus = () => {
+    const target = returnFocusRef?.current ?? triggerRef.current
+    requestAnimationFrame(() => {
+      target?.focus()
+    })
+  }
+
   useEffect(() => {
     if (open) {
       inputRef.current?.focus()
@@ -209,14 +218,14 @@ export function SecondaryTerminalB1B2({
         e.preventDefault()
         if (open) {
           setOpen(false)
-          triggerRef.current?.focus()
+          restoreFocus()
         } else {
           setOpen(true)
         }
       } else if (e.key === 'Escape' && open) {
         e.preventDefault()
         setOpen(false)
-        triggerRef.current?.focus()
+        restoreFocus()
       }
     }
     window.addEventListener('keydown', onKeyDown)
@@ -236,7 +245,7 @@ export function SecondaryTerminalB1B2({
     }
     if (reply.action === 'exit') {
       setOpen(false)
-      triggerRef.current?.focus()
+      restoreFocus()
       return
     }
     if (reply.action === 'navigate' && reply.href) {
@@ -290,7 +299,7 @@ export function SecondaryTerminalB1B2({
               className="b1b2-nav-btn"
               onClick={() => {
                 setOpen(false)
-                triggerRef.current?.focus()
+                restoreFocus()
               }}
             >
               Esc
@@ -338,15 +347,56 @@ export function SecondaryTerminalB1B2({
   )
 }
 
-export function PortfolioHomeB1B2({
-  name,
-  catalog,
-  activity,
-  visits,
-}: HomeProps) {
+export function PortfolioHomeB1B2({ name, catalog, activity }: HomeProps) {
   const { catalog: state, found, update, reset } = useCatalog(catalog)
   const [imageFailed, setImageFailed] = useState(false)
   const [terminalOpen, setTerminalOpen] = useState(false)
+  const [filterOpen, setFilterOpen] = useState(
+    () =>
+      catalog.query.trim().length > 0 ||
+      catalog.activeCategories.length > 0 ||
+      catalog.activeTechnologies.length > 0,
+  )
+  const [openSlugs, setOpenSlugs] = useState<Record<string, boolean>>({})
+
+  const navTerminalRef = useRef<HTMLButtonElement | null>(null)
+  const lastTerminalTriggerRef = useRef<HTMLButtonElement | null>(null)
+
+  // Ensure a restored non-featured project inside <details> is open before useCatalog focuses it.
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem('fajardl.catalog.v1')
+      if (
+        raw &&
+        (location.hash === '#katalog-proyek' ||
+          performance
+            .getEntriesByType('navigation')
+            .some(
+              (n) => (n as PerformanceNavigationTiming).type === 'back_forward',
+            ))
+      ) {
+        const saved = JSON.parse(raw) as {
+          id?: string
+          query?: string
+          activeCategories?: string[]
+          activeTechnologies?: string[]
+        }
+        const match = catalog.projects.find((p) => p.id === saved.id)
+        if (match) {
+          setOpenSlugs((prev) => ({ ...prev, [match.slug]: true }))
+        }
+        if (
+          (saved.query && saved.query.trim().length > 0) ||
+          (saved.activeCategories && saved.activeCategories.length > 0) ||
+          (saved.activeTechnologies && saved.activeTechnologies.length > 0)
+        ) {
+          setFilterOpen(true)
+        }
+      }
+    } catch {
+      /* Storage is optional. */
+    }
+  }, [catalog.projects])
 
   const categories = useMemo(
     () => [...new Set(catalog.projects.flatMap((p) => p.categories))],
@@ -368,9 +418,31 @@ export function PortfolioHomeB1B2({
   const featured = found.find((p) => p.featured) ?? found[0] ?? null
   const others = featured ? found.filter((p) => p.id !== featured.id) : []
 
+  const skillProject = (slug: string) =>
+    catalog.projects.find((p) => p.slug === slug)
+
+  const discordProject = skillProject('discord-bot')
+  const timaiProject = skillProject('timai-api')
+  const frontendProject = skillProject('si-rotasi') ?? skillProject('bacabaca')
+
   const words = name.trim().split(/\s+/)
   const lastName = words.length > 1 ? words.pop() : ''
   const firstNames = words.join(' ')
+
+  const openTerminalFromNav = () => {
+    lastTerminalTriggerRef.current = navTerminalRef.current
+    const next = !terminalOpen
+    setTerminalOpen(next)
+    if (next) {
+      const reduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      document.getElementById('terminal')?.scrollIntoView({
+        behavior: reduced ? 'auto' : 'smooth',
+        block: 'nearest',
+      })
+    }
+  }
 
   return (
     <div className="b1b2-root">
@@ -380,16 +452,13 @@ export function PortfolioHomeB1B2({
           <a href="#katalog-proyek">Proyek</a>
           <a href="#kontak">Kontak ↗</a>
           <button
+            ref={navTerminalRef}
             type="button"
             className="b1b2-nav-btn"
+            aria-label="Buka terminal"
             aria-expanded={terminalOpen}
             aria-controls="b1b2-terminal-panel"
-            onClick={() => {
-              setTerminalOpen((v) => !v)
-              document
-                .getElementById('terminal')
-                ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
-            }}
+            onClick={openTerminalFromNav}
           >
             &gt;_
           </button>
@@ -459,7 +528,7 @@ export function PortfolioHomeB1B2({
             ) : (
               <img
                 src="/visual/profil.png"
-                alt="Ilustrasi meja kerja Fajar Daya Lutfiana"
+                alt=""
                 onError={() => setImageFailed(true)}
               />
             )}
@@ -473,7 +542,13 @@ export function PortfolioHomeB1B2({
               <svg viewBox="0 0 32 32" aria-hidden="true">
                 <path d="M16 1Q18 14 31 16Q18 18 16 31Q14 18 1 16Q14 14 16 1Z" />
               </svg>
-              <h3>AI &amp; Otomasi</h3>
+              <h3>
+                {discordProject ? (
+                  <a href={projectPath(discordProject)}>AI &amp; Otomasi</a>
+                ) : (
+                  'AI & Otomasi'
+                )}
+              </h3>
               <small>Python · Gemini</small>
               <p>Menghubungkan bot Discord dengan Gemini.</p>
             </div>
@@ -481,7 +556,13 @@ export function PortfolioHomeB1B2({
               <svg viewBox="0 0 32 32" aria-hidden="true">
                 <path d="M1 9L16 2L31 9L16 16Z M2 15L16 22L30 15M2 22L16 29L30 22" />
               </svg>
-              <h3>Backend</h3>
+              <h3>
+                {timaiProject ? (
+                  <a href={projectPath(timaiProject)}>Backend</a>
+                ) : (
+                  'Backend'
+                )}
+              </h3>
               <small>Laravel · PHP</small>
               <p>Membangun API untuk mengelola agen AI.</p>
             </div>
@@ -490,7 +571,13 @@ export function PortfolioHomeB1B2({
                 <rect x="2" y="4" width="28" height="24" rx="3" />
                 <path d="M2 11H30M6 8h2m2 0h2m2 0h2" />
               </svg>
-              <h3>Frontend</h3>
+              <h3>
+                {frontendProject ? (
+                  <a href={projectPath(frontendProject)}>Frontend</a>
+                ) : (
+                  'Frontend'
+                )}
+              </h3>
               <small>React · TypeScript</small>
               <p>Merancang antarmuka web yang responsif.</p>
             </div>
@@ -500,66 +587,75 @@ export function PortfolioHomeB1B2({
             <h2 id="proyek-heading">Proyek pilihan</h2>
 
             {catalog.projects.length > 0 && (
-              <div className="b1b2-filter-bar" aria-label="Filter proyek">
-                <div className="b1b2-search-row">
-                  <input
-                    type="search"
-                    className="b1b2-search-input"
-                    aria-label="Cari proyek"
-                    placeholder="Cari proyek…"
-                    value={state.query}
-                    onChange={(e) => update({ query: e.target.value })}
-                  />
-                  {hasFilters && found.length > 0 && (
-                    <button
-                      type="button"
-                      className="b1b2-reset-btn"
-                      onClick={reset}
-                    >
-                      Hapus filter
-                    </button>
-                  )}
-                </div>
+              <details
+                className="b1b2-filter-details"
+                open={filterOpen}
+                onToggle={(e) => setFilterOpen(e.currentTarget.open)}
+              >
+                <summary className="b1b2-filter-summary">
+                  Cari &amp; filter proyek
+                </summary>
+                <div className="b1b2-filter-bar" aria-label="Filter proyek">
+                  <div className="b1b2-search-row">
+                    <input
+                      type="search"
+                      className="b1b2-search-input"
+                      aria-label="Cari proyek"
+                      placeholder="Cari proyek…"
+                      value={state.query}
+                      onChange={(e) => update({ query: e.target.value })}
+                    />
+                    {hasFilters && found.length > 0 && (
+                      <button
+                        type="button"
+                        className="b1b2-reset-btn"
+                        onClick={reset}
+                      >
+                        Hapus filter
+                      </button>
+                    )}
+                  </div>
 
-                <div className="b1b2-chips">
-                  {categories.map((cat) => (
-                    <button
-                      key={cat}
-                      type="button"
-                      className="b1b2-chip"
-                      aria-pressed={state.activeCategories.includes(cat)}
-                      onClick={() =>
-                        update({
-                          activeCategories: toggleItem(
-                            state.activeCategories,
-                            cat,
-                          ),
-                        })
-                      }
-                    >
-                      {cat}
-                    </button>
-                  ))}
-                  {technologies.map((tech) => (
-                    <button
-                      key={tech}
-                      type="button"
-                      className="b1b2-chip"
-                      aria-pressed={state.activeTechnologies.includes(tech)}
-                      onClick={() =>
-                        update({
-                          activeTechnologies: toggleItem(
-                            state.activeTechnologies,
-                            tech,
-                          ),
-                        })
-                      }
-                    >
-                      {tech}
-                    </button>
-                  ))}
+                  <div className="b1b2-chips">
+                    {categories.map((cat) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        className="b1b2-chip"
+                        aria-pressed={state.activeCategories.includes(cat)}
+                        onClick={() =>
+                          update({
+                            activeCategories: toggleItem(
+                              state.activeCategories,
+                              cat,
+                            ),
+                          })
+                        }
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                    {technologies.map((tech) => (
+                      <button
+                        key={tech}
+                        type="button"
+                        className="b1b2-chip"
+                        aria-pressed={state.activeTechnologies.includes(tech)}
+                        onClick={() =>
+                          update({
+                            activeTechnologies: toggleItem(
+                              state.activeTechnologies,
+                              tech,
+                            ),
+                          })
+                        }
+                      >
+                        {tech}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              </details>
             )}
 
             {featured ? (
@@ -627,6 +723,15 @@ export function PortfolioHomeB1B2({
                 key={project.id}
                 id={project.slug}
                 className="b1b2-details"
+                open={Boolean(openSlugs[project.slug])}
+                onToggle={(e) => {
+                  const isOpen = e.currentTarget.open
+                  setOpenSlugs((prev) =>
+                    prev[project.slug] === isOpen
+                      ? prev
+                      : { ...prev, [project.slug]: isOpen },
+                  )
+                }}
               >
                 <summary>{project.title}</summary>
                 <div className="b1b2-details-body">
@@ -649,20 +754,23 @@ export function PortfolioHomeB1B2({
             ))}
           </section>
 
-          <MinimalHeatmapB1B2 activity={activity} />
+          {(activity.status === 'ready' ||
+            activity.status === 'stale' ||
+            activity.status === 'loading') && (
+            <MinimalHeatmapB1B2 activity={activity} />
+          )}
 
           <SecondaryTerminalB1B2
             projects={catalog.projects}
             open={terminalOpen}
-            onOpenChange={setTerminalOpen}
+            onOpenChange={(next) => {
+              if (next && document.activeElement !== navTerminalRef.current) {
+                lastTerminalTriggerRef.current = null
+              }
+              setTerminalOpen(next)
+            }}
+            returnFocusRef={lastTerminalTriggerRef}
           />
-
-          {visits && (
-            <p className="b1b2-visits">
-              Kunjungan tercatat: {visits.visits} ({visits.periodStart} s/d{' '}
-              {visits.periodEndExclusive})
-            </p>
-          )}
         </div>
       </main>
     </div>
