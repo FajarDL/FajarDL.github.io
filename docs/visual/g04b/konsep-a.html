@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Konsep A · Editorial Interactive — Fajar Daya Lutfiana</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0b11;
+      --line: rgba(245, 245, 250, 0.14);
+      --text: #f5f5fa;
+      --muted: #a6a4bc;
+      --accent: #b9a3ff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      line-height: 1.65;
+    }
+    a { color: inherit; }
+    :focus-visible { outline: 2px solid #22d3ee; outline-offset: 3px; }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+    header {
+      border-bottom: 1px solid var(--line);
+      padding: 18px 0;
+    }
+    .head-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      text-decoration: none;
+      letter-spacing: -0.02em;
+    }
+    .nav-back {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .editorial-lead {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 32px;
+      padding: 56px 0 48px;
+      border-bottom: 1px solid var(--line);
+    }
+    .lead-left { grid-column: span 5; }
+    .lead-right { grid-column: span 7; }
+    .kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2rem, 3.6vw, 3.1rem);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: 14px;
+    }
+    .bio { color: var(--muted); max-width: 44ch; }
+    .question-box {
+      border-left: 2px solid var(--accent);
+      padding-left: 24px;
+    }
+    .question-box h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.35rem, 2.2vw, 1.9rem);
+      line-height: 1.25;
+      margin-bottom: 14px;
+    }
+    .question-box p { color: var(--muted); margin-bottom: 20px; max-width: 58ch; }
+    .cta {
+      display: inline-block;
+      padding: 10px 18px;
+      border: 1px solid var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    .works { padding: 40px 0; border-bottom: 1px solid var(--line); }
+    .works-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .work-row {
+      display: grid;
+      grid-template-columns: 64px 1.2fr 2fr auto;
+      gap: 16px;
+      align-items: baseline;
+      padding: 18px 0;
+      border-top: 1px solid var(--line);
+    }
+    .work-num { font-family: 'JetBrains Mono', monospace; color: var(--muted); font-size: 0.85rem; }
+    .work-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.15rem; font-weight: 700; text-decoration: none; }
+    .work-desc { color: var(--muted); font-size: 0.94rem; }
+    .work-link { font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; color: var(--accent); text-decoration: none; }
+    .sim-strip {
+      padding: 32px 0 56px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .sim-col h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1rem; margin-bottom: 8px; }
+    .sim-col p { color: var(--muted); font-size: 0.9rem; }
+    @media (max-width: 860px) {
+      .editorial-lead { grid-template-columns: 1fr; gap: 24px; }
+      .lead-left, .lead-right { grid-column: auto; min-width: 0; }
+      .question-box { min-width: 0; overflow-wrap: anywhere; }
+      .work-row { grid-template-columns: 1fr; gap: 6px; }
+      .sim-strip { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .wrap { padding: 0 16px; }
+      .editorial-lead { padding: 32px 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap head-row">
+      <a href="konsep-a.html" class="brand">FajarDL · Editorial</a>
+      <a href="index.html" class="nav-back">← Pilih Konsep</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="editorial-lead">
+      <div class="lead-left">
+        <p class="kicker">Generalis teknologi · AI &amp; keamanan siber</p>
+        <h1>Fajar Daya Lutfiana</h1>
+        <p class="bio">
+          Berawal dari rasa penasaran, saya senang mengeksplorasi teknologi baru, memahami cara kerjanya, dan mengubahnya menjadi sesuatu yang berguna.
+        </p>
+      </div>
+      <div class="lead-right">
+        <div class="question-box">
+          <p class="kicker">Studi Kasus 01 · Pertanyaan Nyata</p>
+          <h2>
+            “Bagaimana tim melacak riwayat prompt AI dan memperkirakan biaya token tanpa catatan yang tersebar?”
+          </h2>
+          <p>
+            <strong>TimAI API</strong> menjawabnya lewat REST API Laravel untuk mengelola ruang kerja, peran agen AI, riwayat eksekusi prompt, dan estimasi pemakaian token.
+          </p>
+          <a href="timai-a.html" class="cta">Baca Studi Kasus TimAI API →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="works" aria-label="Empat karya nyata">
+      <div class="works-head">
+        <h2 style="font-family: 'Space Grotesk', sans-serif; font-size: 1.4rem;">Empat Karya Terpilih</h2>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--muted);">Filter &amp; pencarian terintegrasi di produksi</span>
+      </div>
+      <div class="work-row">
+        <span class="work-num">01</span>
+        <a href="timai-a.html" class="work-title">TimAI API</a>
+        <p class="work-desc">API Laravel untuk mengelola agen AI, meninjau riwayat prompt, dan memperkirakan biaya penggunaan token.</p>
+        <a href="timai-a.html" class="work-link">Buka →</a>
+      </div>
+      <div class="work-row">
+        <span class="work-num">02</span>
+        <span class="work-title">SI-ROTASI</span>
+        <p class="work-desc">Aplikasi untuk membagi dan menjadwalkan giliran penanggung jawab mata kuliah.</p>
+        <a href="https://github.com/FajarDL/pj-matkul" target="_blank" rel="noreferrer" class="work-link">Repo ↗</a>
+      </div>
+      <div class="work-row">
+        <span class="work-num">03</span>
+        <span class="work-title">Bot Tanya Jawab Discord</span>
+        <p class="work-desc">Bot berbasis Gemini untuk membahas materi kuliah, meringkas bahan belajar, dan menelusuri kesalahan kode.</p>
+        <a href="https://github.com/FajarDL/bot-qna-matkul-discord" target="_blank" rel="noreferrer" class="work-link">Repo ↗</a>
+      </div>
+      <div class="work-row">
+        <span class="work-num">04</span>
+        <span class="work-title">BacaBaca</span>
+        <p class="work-desc">Ruang baca digital dengan pilihan tema dan tipografi untuk membaca dengan nyaman.</p>
+        <a href="https://github.com/FajarDL/BacaBaca" target="_blank" rel="noreferrer" class="work-link">Repo ↗</a>
+      </div>
+    </section>
+
+    <section class="sim-strip" aria-label="Posisi fitur sistem">
+      <div class="sim-col">
+        <h3>Aktivitas GitHub &amp; Inti</h3>
+        <p>Ringkasan repo publik, heatmap 12 bulan, dan kontrol kualitas grafis ditempatkan sebagai indeks editorial di bawah katalog.</p>
+      </div>
+      <div class="sim-col">
+        <h3>Terminal &amp; Lencana</h3>
+        <p>Terminal lokal (<code>&gt;_</code> / <code>Alt+Shift+T</code>) dan 8 lencana pengunjung berjalan di latar tanpa mengganggu bacaan utama.</p>
+      </div>
+      <div class="sim-col">
+        <h3>Koneksi</h3>
+        <p>
+          <a href="https://github.com/FajarDL" target="_blank" rel="noreferrer">GitHub</a> ·
+          <a href="https://www.linkedin.com/in/fajar-daya-lutfiana-524550330/" target="_blank" rel="noreferrer">LinkedIn</a>
+        </p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
