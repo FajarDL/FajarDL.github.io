@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TimAI API · Mockup Studi Kasus (G01)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #0D0D16;
+      --bg-card: #151522;
+      --bg-elevated: #211E35;
+      --border-subtle: rgba(185, 163, 255, 0.14);
+      --border-strong: rgba(139, 92, 246, 0.42);
+      --accent: #8B5CF6;
+      --accent-soft: #B9A3FF;
+      --text-primary: #F5F5FA;
+      --text-secondary: #A6A4BC;
+      --cyan: #22D3EE;
+      --gold: #FBBF24;
+      --radius-lg: 22px;
+      --radius-md: 18px;
+      --font-display: 'Space Grotesk', system-ui, sans-serif;
+      --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 80% 10%, rgba(139, 92, 246, 0.14), transparent 36%),
+        var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 10px; }
+
+    .container {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(14px);
+      background: rgba(13, 13, 22, 0.84);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 12px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.88rem;
+      color: var(--accent-soft);
+    }
+
+    .back-link:hover { border-color: var(--border-strong); background: var(--bg-elevated); }
+
+    main { padding: 32px 0 72px; }
+
+    .hero-detail {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      margin-bottom: 20px;
+    }
+
+    .slug-label {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--cyan);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(1.85rem, 3.2vw, 2.6rem);
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+
+    .summary {
+      color: var(--text-secondary);
+      font-size: 1.04rem;
+      max-width: 66ch;
+      margin-bottom: 18px;
+    }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .detail-card {
+      grid-column: span 6;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 24px;
+    }
+
+    .detail-card.full { grid-column: span 12; }
+
+    .detail-card h2 {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+      color: var(--accent-soft);
+    }
+
+    .detail-card p { color: var(--text-secondary); font-size: 0.96rem; }
+
+    @media (max-width: 768px) {
+      .container { padding: 0 16px; }
+      .hero-detail { padding: 22px; }
+      .detail-card { grid-column: span 12; padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="back-link">← Kembali ke Beranda &amp; Daftar Karya</a>
+      <span style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-secondary);">FajarDL · SYS.03</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="hero-detail">
+      <span class="slug-label">/projects/timai-api/ · Studi Kasus</span>
+      <h1>TimAI API</h1>
+      <p class="summary">
+        API Laravel untuk mengelola agen AI, meninjau riwayat prompt, dan memperkirakan biaya penggunaan token pada ruang kerja tim.
+      </p>
+      <div class="chip-row">
+        <span class="chip">Laravel</span>
+        <span class="chip">PHP</span>
+        <span class="chip">REST API</span>
+        <span class="chip">AI</span>
+      </div>
+      <a href="https://github.com/FajarDL/TimAI-API" class="btn-primary" target="_blank" rel="noreferrer">
+        Buka Repositori di GitHub ↗
+      </a>
+    </article>
+
+    <section class="detail-grid" aria-label="Rincian studi kasus">
+      <div class="detail-card">
+        <h2>Masalah</h2>
+        <p>
+          Pengelolaan agen AI dan pencatatan riwayat eksekusi prompt sering tersebar tanpa pencatatan biaya token yang terstruktur untuk setiap ruang kerja.
+        </p>
+      </div>
+
+      <div class="detail-card">
+        <h2>Solusi</h2>
+        <p>
+          Membangun REST API berbasis Laravel yang memisahkan ruang kerja, peran agen AI, riwayat eksekusi prompt, dan estimasi pemakaian token secara konsisten.
+        </p>
+      </div>
+
+      <div class="detail-card full">
+        <h2>Catatan Implementasi &amp; Tautan Sumber</h2>
+        <p>
+          Halaman detail ini dirancang agar dapat diakses langsung melalui URL statis <code>/projects/timai-api/</code>, tetap terbaca penuh tanpa JavaScript atau 3D, dan menyediakan tombol kembali yang menjaga posisi gulir serta filter pengguna.
+        </p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

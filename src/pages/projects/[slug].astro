@@ -1,0 +1,78 @@
+---
+import type { GetStaticPaths } from 'astro'
+import type { DetailProps } from '../../contracts'
+import { projects } from '../../data/public'
+import { projectPath } from '../../data/projects'
+import Base from '../../layouts/Base.astro'
+
+export const getStaticPaths = (() =>
+  projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }))) satisfies GetStaticPaths
+type Props = DetailProps
+const { project } = Astro.props
+const next =
+  projects[
+    (projects.findIndex((p) => p.id === project.id) + 1) % projects.length
+  ]
+---
+
+<Base
+  projectId={project.id}
+  title={project.title + ' · Studi kasus Fajar Daya Lutfiana'}
+  description={project.summary}
+>
+  <main class="mx-auto max-w-3xl space-y-10 px-5 py-10 wrap-anywhere sm:py-16">
+    <a class="underline underline-offset-4" href="/#katalog-proyek">
+      ← Kembali ke katalog
+    </a>
+    <article class="space-y-8">
+      <header class="space-y-4">
+        <p class="font-mono text-xs uppercase tracking-widest text-violet-300">
+          Studi kasus · {project.categories.join(' / ')}
+        </p>
+        <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">
+          {project.title}
+        </h1>
+        <p class="text-lg text-violet-100">{project.summary}</p>
+        <ul class="flex flex-wrap gap-2" aria-label="Teknologi">
+          {project.technologies.map((tech) => (
+            <li class="rounded-full border border-violet-300/30 px-3 py-1 text-sm">
+              {tech}
+            </li>
+          ))}
+        </ul>
+      </header>
+      {[
+        ['Masalah', project.problem],
+        ['Solusi', project.solution],
+        ['Peran', project.role],
+        ['Tantangan', project.challenges],
+        ['Pembelajaran', project.lessons],
+      ].map(
+        ([title, text]) =>
+          text && (
+            <section class="space-y-2">
+              <h2 class="text-xl font-bold">{title}</h2>
+              <p class="leading-7 text-slate-300">{text}</p>
+            </section>
+          ),
+      )}
+      <div class="flex flex-wrap gap-4">
+        <a
+          class="rounded-xl border border-violet-400/60 px-4 py-3"
+          href={project.repoUrl}
+        >
+          Kode sumber di GitHub ↗
+        </a>
+        {project.demoUrl && <a href={project.demoUrl}>Demo ↗</a>}
+      </div>
+    </article>
+    {projects.length > 1 && (
+      <footer class="border-t border-violet-300/20 pt-6">
+        <a href={projectPath(next)}>Proyek berikutnya · {next.title} →</a>
+      </footer>
+    )}
+  </main>
+</Base>

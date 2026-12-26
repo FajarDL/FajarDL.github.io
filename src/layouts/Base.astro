@@ -1,0 +1,123 @@
+---
+import '../styles/global.css'
+import { projects } from '../data/public'
+import { owner, structuredData, jsonLd } from '../lib/seo'
+import { publicBeacon, analyticsHost } from '../integrations/analytics'
+interface Props {
+  missing?: boolean
+  title: string
+  description: string
+  projectId?: string
+}
+const canonical = new URL(Astro.url.pathname, Astro.site)
+const missing = Astro.props.missing
+const project = projects.find((p) => p.id === Astro.props.projectId)
+const image = new URL('/visual/meja-fajar.png', Astro.site)
+const beacon = !missing && publicBeacon(process.env)
+const indexable = !missing && process.env.PORTFOLIO_SYNC === '1'
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{Astro.props.title}</title>
+    <meta name="description" content={Astro.props.description} />
+    {indexable && process.env.GITHUB_SHA && (
+      <meta name="revision" content={process.env.GITHUB_SHA} />
+    )}
+    <link rel="icon" type="image/svg+xml" href="/visual/fajar.svg" />
+    <meta
+      name="robots"
+      content={indexable ? 'index,follow' : 'noindex,follow'}
+    />
+    {!missing && (
+      <>
+        <link rel="canonical" href={canonical.href} />
+        <meta property="og:site_name" content={owner} />
+        <meta property="og:type" content={project ? 'article' : 'website'} />
+        <meta property="og:locale" content="id_ID" />
+        <meta property="og:image" content={image.href} />
+        <meta
+          property="og:image:alt"
+          content="Meja kerja Fajar dengan latar kota saat senja"
+        />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:image" content={image.href} />
+        <meta name="twitter:title" content={Astro.props.title} />
+        <meta name="twitter:description" content={Astro.props.description} />
+        <meta property="og:title" content={Astro.props.title} />
+        <meta property="og:description" content={Astro.props.description} />
+        <meta property="og:url" content={canonical.href} />
+        <script
+          type="application/ld+json"
+          is:inline
+          set:html={jsonLd(structuredData(canonical, project))}
+        />
+      </>
+    )}
+    {beacon && <script is:inline define:vars={{ beacon, analyticsHost }}>
+      if (
+        location.origin === 'https://' + analyticsHost &&
+        !document.querySelector('script[data-cf-beacon]')
+      ) {
+        const script = document.createElement('script')
+        script.type = 'module'
+        script.src = 'https://static.cloudflareinsights.com/beacon.min.js'
+        script.dataset.cfBeacon = JSON.stringify({ token: beacon, spa: false })
+        document.head.append(script)
+      }
+    </script>}
+  </head>
+  <body
+    data-project-ids={JSON.stringify(projects.map((p) => p.id))}
+    data-current-project={Astro.props.projectId}
+    data-skill-ids={JSON.stringify([
+      ...new Set(projects.flatMap((p) => p.technologies)),
+    ])}
+  >
+    <slot />
+    {beacon && (
+      <p class="mx-auto max-w-6xl px-5 pb-6 text-xs text-[var(--text-secondary)]">
+        Situs ini memakai Cloudflare Web Analytics untuk mengukur kunjungan dan
+        performa. Pencarian, perintah terminal, dan lencana diproses di
+        perangkat Anda.
+      </p>
+    )}
+    <script>
+      import { interactions } from '../lib/interactions'
+      const { projectIds, currentProject, skillIds } = document.body.dataset
+      const modules = Array.from(
+        document.querySelectorAll<HTMLElement>('main [data-module-id]'),
+      ).filter((el) => el.dataset.moduleId && !el.hidden)
+      interactions.start(
+        {
+          projects: JSON.parse(projectIds ?? '[]'),
+          skills: JSON.parse(skillIds ?? '[]'),
+          modules: modules.map((el) => el.dataset.moduleId!),
+        },
+        currentProject,
+      )
+      window.addEventListener('pageshow', (event) => {
+        if (event.persisted) interactions.refresh()
+      })
+      window.addEventListener('storage', (event) => {
+        if (event.key === 'fajardl.progress.v1') interactions.refresh()
+      })
+      if (modules.length && 'IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue
+            interactions.track(
+              'module:seen',
+              (entry.target as HTMLElement).dataset.moduleId!,
+            )
+            observer.unobserve(entry.target)
+          }
+        })
+        for (const el of modules) observer.observe(el)
+      }
+    </script>
+  </body>
+</html>

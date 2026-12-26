@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro'
+import { publicVisits, dateWib } from '../integrations/analytics'
+import Home from '../ui/Home.astro'
+import { projects, activity } from '../data/public'
+const visits = await publicVisits(fetch, process.env)
+---
+
+<Base
+  title="Fajar Daya Lutfiana · Portofolio"
+  description="Karya Fajar Daya Lutfiana di bidang aplikasi web, otomasi dan kecerdasan buatan."
+>
+  <Home
+    visits={visits}
+    name="Fajar Daya Lutfiana"
+    catalog={{
+      projects,
+      query: '',
+      activeCategories: [],
+      activeTechnologies: [],
+    }}
+    activity={activity}
+    preferences={{ qualityRequested: 'auto', qualityEffective: 'low' }}
+  />
+  {visits && (
+    <p class="mx-auto max-w-6xl px-5 pb-4 text-sm text-[var(--text-secondary)]">
+      {visits.estimated ? 'Estimasi kunjungan' : 'Kunjungan'} dari Cloudflare,{' '}
+      {dateWib(visits.periodStart)} hingga{' '}
+      {dateWib(
+        new Date(Date.parse(visits.periodEndExclusive) - 1).toISOString(),
+      )}{' '}
+      WIB. Kunjungan berulang ikut dihitung. Diperbarui{' '}
+      {dateWib(visits.updatedAt, true)} WIB.
+    </p>
+  )}
+</Base>
